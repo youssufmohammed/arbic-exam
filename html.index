@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي في اللغة اليونانية الحديثة - المستوى السابع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        greek: ['Inter', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            900: '#0f3d68',
+                        },
+                        accent: {
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .greek-text {
+            font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Header & Stats Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <!-- Top Row: Title & Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-semibold text-primary-900 dark:text-blue-400">
+                        جامعة عين شمس • كلية الآداب • المستوى السابع (حض ٧٠٣)
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span>بنك الأسئلة التفاعلي في اللغة اليونانية الحديثة</span>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">٦٠ سؤالاً</span>
+                    </h1>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Grading Mode Switch -->
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                        <button id="mode-instant" onclick="setGradingMode('instant')" class="px-3 py-1.5 rounded-lg font-bold transition-all bg-primary-600 text-white shadow-sm">
+                            تصحيح فوري
+                        </button>
+                        <button id="mode-exam" onclick="setGradingMode('exam')" class="px-3 py-1.5 rounded-lg font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900">
+                            وضع الامتحان
+                        </button>
+                    </div>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" aria-label="تبديل الوضع الليلي" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200 dark:border-slate-700">
+                        <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats & Progress Bar -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                    <div class="flex items-center gap-4">
+                        <span class="font-semibold text-slate-600 dark:text-slate-300">
+                            المُجاب عنه: <strong id="stat-answered" class="text-primary-600 dark:text-blue-400">0</strong> / 60
+                        </span>
+                        <span class="font-semibold text-emerald-600 dark:text-emerald-400">
+                            صحيح: <strong id="stat-correct">0</strong>
+                        </span>
+                        <span class="font-semibold text-rose-600 dark:text-rose-400">
+                            خطأ: <strong id="stat-wrong">0</strong>
+                        </span>
+                    </div>
+                    <div class="font-bold text-slate-700 dark:text-slate-200" id="stat-percent">
+                        التقدم: 0%
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-l from-primary-600 to-blue-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- Exam Result Banner (Hidden until submitted in Exam mode or requested) -->
+        <div id="result-banner" class="hidden mb-6 p-6 rounded-2xl bg-gradient-to-br from-primary-900 to-blue-800 text-white shadow-lg">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold mb-1" id="result-title">نتيجة الاختبار النهائية</h2>
+                    <p class="text-blue-100 text-sm sm:text-base" id="result-subtitle">لقد أتممت الاختبار بنجاح.</p>
+                </div>
+                <div class="flex items-center gap-4 bg-white/10 backdrop-blur px-5 py-3 rounded-2xl border border-white/20">
+                    <div class="text-center">
+                        <div class="text-xs text-blue-200">الدرجة</div>
+                        <div class="text-2xl font-black" id="result-score">0 / 60</div>
+                    </div>
+                    <div class="h-8 w-px bg-white/20"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-blue-200">النسبة</div>
+                        <div class="text-2xl font-black text-amber-300" id="result-percentage">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs & Action Buttons -->
+        <div class="mb-6 space-y-3">
+            <div class="flex flex-wrap items-center gap-2" id="category-filters">
+                <button onclick="setFilter('all')" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-primary-900 text-white shadow-sm">
+                    الكل (60)
+                </button>
+                <button onclick="setFilter('1')" data-filter="1" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ١. المصدر والضمائر (1–11)
+                </button>
+                <button onclick="setFilter('2')" data-filter="2" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ٢. الإمكان والرغبة والافتراض (12–22)
+                </button>
+                <button onclick="setFilter('3')" data-filter="3" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ٣. الجمل الشرطية (23–31)
+                </button>
+                <button onclick="setFilter('4')" data-filter="4" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ٤. الحوار والمفردات (32–40)
+                </button>
+                <button onclick="setFilter('5')" data-filter="5" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ٥. تحديد الصيغة والدلالة (41–60)
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2">
+                    <button onclick="setFilter('wrong')" data-filter="wrong" id="btn-filter-wrong" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100">
+                        مراجعة الأخطاء فقط (<span id="wrong-filter-count">0</span>)
+                    </button>
+                    <button onclick="setFilter('unanswered')" data-filter="unanswered" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        غير المُجاب عنها
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-submit-exam" onclick="submitExam()" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all">
+                        تسليم الاختبار وعرض النتيجة
+                    </button>
+                    <button onclick="confirmReset()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all">
+                        إعادة الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Reset Confirmation Box (Replaces confirm()) -->
+        <div id="reset-confirm-box" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-sm font-bold text-amber-900 dark:text-amber-200">
+                هل أنت متأكد من مسح جميع إجاباتك والبدء من جديد؟
+            </span>
+            <div class="flex items-center gap-2">
+                <button onclick="resetQuiz()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">
+                    نعم، ابدأ من جديد
+                </button>
+                <button onclick="cancelReset()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-list" class="space-y-4">
+            <!-- Rendered dynamically via JavaScript -->
+        </div>
+
+        <!-- Empty State for Filters -->
+        <div id="empty-state" class="hidden text-center py-12 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-4xl mb-3">🎯</div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1">لا توجد أسئلة مطابقة لهذا الفلتر حالياً</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">يمكنك العودة لعرض جميع الأسئلة أو اختيار قسم آخر.</p>
+            <button onclick="setFilter('all')" class="px-4 py-2 rounded-xl text-sm font-bold bg-primary-600 text-white hover:bg-primary-700">
+                عرض جميع الأسئلة (60)
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 py-5 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+        اللغة اليونانية الحديثة • المستوى السابع (حض ٧٠٣) • قسم الحضارة واللغات الأوربية القديمة — جامعة عين شمس
+    </footer>
+
+    <script>
+        // Complete 60 Questions Database
+        const questionsData = [
+            // Section 1: استعمالات المصدر وضمائر المفعول (1-11)
+            {
+                id: 1,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Μόλις __________, θέλω να μου στείλεις ένα τηλεγράφημα.',
+                options: ['α) έφτασες', 'β) φτάσεις', 'γ) έφτανες', 'δ) φτάνεις'],
+                correctIndex: 1,
+                explanation: 'بعد الأداة الزمنية <span class="greek-text font-semibold">μόλις</span> للإشارة إلى حدث منتظر وقوعه في المستقبل نستخدم صيغة المصدر البسيط (<span class="greek-text font-semibold">Υποτακτική αορίστου</span>).'
+            },
+            {
+                id: 2,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Μόλις __________ οι σχολές, θα πάμε στη θάλασσα.',
+                options: ['α) κλείσουν', 'β) έκλεισαν', 'γ) έκλειναν', 'δ) κλείνουν'],
+                correctIndex: 0,
+                explanation: 'تشير الجملة إلى شيء ننتظر حدوثه في المستقبل بعد <span class="greek-text font-semibold">μόλις</span>، لذا نستخدم المصدر <span class="greek-text font-semibold">κλείσουν</span>.'
+            },
+            {
+                id: 3,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Τι να κάνω; Να το αγοράσω ή __________ αυτό το πουκάμισο;',
+                options: ['α) να δεν το αγοράσω', 'β) να μην το αγοράσω', 'γ) δε να το αγοράσω', 'δ) μην το αγόρασα'],
+                correctIndex: 1,
+                explanation: 'يُنفى المصدر في اليونانية بالأداة <span class="greek-text font-semibold">μη(ν)</span> وتقع بين أداة المصدر <span class="greek-text font-semibold">να</span> وضمير المفعول والفعل.'
+            },
+            {
+                id: 4,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Η πρόταση «Τι να κάνω; Να το αγοράσω ή να μην το αγοράσω;» εκφράζει:',
+                options: ['α) προσταγή', 'β) απορία', 'γ) ευχή', 'δ) παραχώρηση'],
+                correctIndex: 1,
+                explanation: 'استخدام المصدر في أسلوب الاستفهام الذاتي (<span class="greek-text font-semibold">Τι να κάνω;</span>) يعبر عن الحيرة والتردد (<span class="greek-text font-semibold">απορία</span>).'
+            },
+            {
+                id: 5,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: '__________ καλά στις εξετάσεις!',
+                options: ['α) Ας γράψω', 'β) Μην έγραψα', 'γ) Θα έγραφα', 'δ) Ας έγραφα'],
+                correctIndex: 0,
+                explanation: 'تستخدم أداة المصدر <span class="greek-text font-semibold">ας</span> مع المصدر البسيط للتعبير عن أمنية أو رغبة (<span class="greek-text font-semibold">ευχή</span>).'
+            },
+            {
+                id: 6,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: '__________ του δίνεις τσιγάρο, δεν κάνει να καπνίζει!',
+                options: ['α) Δεν', 'β) Μην', 'γ) Ας', 'δ) Να'],
+                correctIndex: 1,
+                explanation: 'تستخدم أداة النهي <span class="greek-text font-semibold">μην</span> مع صيغة المصدر للتعبير عن النهي والتحذير (<span class="greek-text font-semibold">προσταγή</span>).'
+            },
+            {
+                id: 7,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: '— Να πάω κι εγώ με τα άλλα παιδιά; — Ναι, __________.',
+                options: ['α) να πας', 'β) πήγες', 'γ) πήγαινες', 'δ) μην πας'],
+                correctIndex: 0,
+                explanation: 'يستخدم المصدر مع <span class="greek-text font-semibold">να</span> في السؤال والجواب لإعطاء الإذن والتصريح (<span class="greek-text font-semibold">άδεια</span>).'
+            },
+            {
+                id: 8,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Η πρόταση «Ας πάει και το παιδί εκδρομή, δε θα πάθει τίποτα!» εκφράζει:',
+                options: ['α) απορία', 'β) προσταγή', 'γ) παραχώρηση', 'δ) ενδεχόμενο'],
+                correctIndex: 2,
+                explanation: 'تدل <span class="greek-text font-semibold">ας</span> في هذا السياق على التنازل والسماح للطفل بالذهاب في الرحلة (<span class="greek-text font-semibold">παραχώρηση</span>).'
+            },
+            {
+                id: 9,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Χθες το βράδυ στο καφενείο άκουσα __________ ότι σύντομα θα έχουμε εκλογές.',
+                options: ['α) να λένε', 'β) να είπαν', 'γ) θα λένε', 'δ) έλεγαν'],
+                correctIndex: 0,
+                explanation: 'يشير المصدر هنا إلى حدث وقع في زمن الماضي (<span class="greek-text font-semibold">παρελθόν</span>) بعد فعل السماع في الماضي (<span class="greek-text font-semibold">άκουσα</span>).'
+            },
+            {
+                id: 10,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Πρέπει οπωσδήποτε __________ την εργασία μου ως το Πάσχα.',
+                options: ['α) τελείωσα', 'β) να τελειώσω', 'γ) τελείωνα', 'δ) θα τελείωνα'],
+                correctIndex: 1,
+                explanation: 'يشير المصدر بعد <span class="greek-text font-semibold">πρέπει</span> مع وجود ظرف مستقبل (<span class="greek-text font-semibold">ως το Πάσχα</span>) إلى حدث في زمن المستقبل (<span class="greek-text font-semibold">μέλλον</span>).'
+            },
+            {
+                id: 11,
+                section: '1',
+                sectionTitle: 'أولاً: استعمالات المصدر وضمائر المفعول',
+                stem: 'Ποια είναι η σωστή σειρά του ρήματος με τα αντικείμενα-αντωνυμίες στην υποτακτική;',
+                options: ['α) να + του + το + δώσω', 'β) να + το + του + δώσω', 'γ) του + να + το + δώσω', 'δ) να + δώσω + του + το'],
+                correctIndex: 0,
+                explanation: 'الترتيب الصحيح في الجملة اليونانية: أداة المصدر (<span class="greek-text font-semibold">να</span>) + ضمير المفعول غير المباشر للشخص (<span class="greek-text font-semibold">του</span>) + ضمير المفعول المباشر للشيء (<span class="greek-text font-semibold">το</span>) + الفعل (<span class="greek-text font-semibold">δώσω</span>).'
+            },
+
+            // Section 2: صيغة الإمكان والرغبة والافتراض (12-22)
+            {
+                id: 12,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Θα __________ αυτή την μπλούζα, αλλά δε μου φτάνουν τα λεφτά.',
+                options: ['α) αγόρασα', 'β) αγόραζα', 'γ) αγοράσω', 'δ) είχα αγοράσει'],
+                correctIndex: 1,
+                explanation: 'صيغة الإمكان (<span class="greek-text font-semibold">Δυνητική</span>) تتكون من <span class="greek-text font-semibold">θα</span> + الماضي المستمر (<span class="greek-text font-semibold">παρατατικός</span>) للتعبير عن حدث غير محتمل الوقوع لوجود مانع (نقص المال).'
+            },
+            {
+                id: 13,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Θα __________ μαζί τους, αλλά δεν μπορώ.',
+                options: ['α) πήγα', 'β) πάω', 'γ) πήγαινα', 'δ) είχα πάει'],
+                correctIndex: 2,
+                explanation: 'صيغة الإمكان (<span class="greek-text font-semibold">θα</span> + الماضي المستمر <span class="greek-text font-semibold">πήγαινα</span>) للتعبير عن حدث محتمل في المستقبل لكن يعوقه عائق (<span class="greek-text font-semibold">αλλά δεν μπορώ</span>).'
+            },
+            {
+                id: 14,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Θα σου __________ τηλεφωνήσει, αλλά το ξέχασα.',
+                options: ['α) έχω', 'β) είχα', 'γ) είμαι', 'δ) ήμουν'],
+                correctIndex: 1,
+                explanation: 'للتعبير عن حدث مستحيل الوقوع في الماضي نستخدم <span class="greek-text font-semibold">θα</span> + الماضي الأتم (<span class="greek-text font-semibold">υπερσυντέλικος: είχα τηλεφωνήσει</span>).'
+            },
+            {
+                id: 15,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Μακάρι να __________ εκεί αύριο.',
+                options: ['α) τον βρω', 'β) τον έβρισκα', 'γ) τον είχα βρει', 'δ) τον βρήκα'],
+                correctIndex: 0,
+                explanation: 'للتعبير عن رغبة محتملة الحدوث في الحاضر أو المستقبل بعد <span class="greek-text font-semibold">μακάρι να</span> نستخدم صيغة المصدر (<span class="greek-text font-semibold">Υποτακτική</span>).'
+            },
+            {
+                id: 16,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Καλύτερα να με __________ Ελπίδα παρά Γλυκερία.',
+                options: ['α) πουν', 'β) έλεγαν', 'γ) είπαν', 'δ) είχαν πει'],
+                correctIndex: 1,
+                explanation: 'للتعبير عن رغبة غير محتملة الحدوث في الحاضر أو المستقبل بعد <span class="greek-text font-semibold">καλύτερα να</span> نستخدم الماضي المستمر (<span class="greek-text font-semibold">παρατατικός</span>).'
+            },
+            {
+                id: 17,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Θα ήθελα να __________ πολλές ξένες γλώσσες.',
+                options: ['α) ξέρω', 'β) ήξερα', 'γ) έμαθα', 'δ) είχα μάθει'],
+                correctIndex: 1,
+                explanation: 'التمني غير المحتمل في الحاضر بعد <span class="greek-text font-semibold">θα ήθελα να</span> يأخذ زمن الماضي المستمر (<span class="greek-text font-semibold">ήξερα</span>).'
+            },
+            {
+                id: 18,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Μακάρι να __________ στις εξετάσεις που έδωσε χθες.',
+                options: ['α) περνάει', 'β) πέρασε', 'γ) περνούσε', 'δ) είχε περάσει'],
+                correctIndex: 1,
+                explanation: 'للتعبير عن رغبة محتملة الحدوث في الماضي بعد <span class="greek-text font-semibold">μακάρι να</span> نستخدم الماضي البسيط (<span class="greek-text font-semibold">αόριστος: πέρασε</span>) أو الماضي التام.'
+            },
+            {
+                id: 19,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Ας μην __________ ακόμη οι διακοπές! (ευχή απραγματοποίητη στο παρελθόν)',
+                options: ['α) τελειώσουν', 'β) τελείωσαν', 'γ) είχαν τελειώσει', 'δ) τελειώνουν'],
+                correctIndex: 2,
+                explanation: 'للتعبير عن رغبة مستحيلة الحدوث في الماضي بعد <span class="greek-text font-semibold">ας</span> نستخدم الماضي الأتم (<span class="greek-text font-semibold">υπερσυντέλικος</span>) أو الماضي المستمر.'
+            },
+            {
+                id: 20,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Άραγε, τι να κάνει ο Σταύρος τώρα; Θα __________.',
+                options: ['α) διαβάζει', 'β) διάβαζε', 'γ) διάβασε', 'δ) διαβάσει'],
+                correctIndex: 0,
+                explanation: 'صيغة الافتراض (<span class="greek-text font-semibold">Πιθανολογική</span>) في الحاضر تتكون من <span class="greek-text font-semibold">θα</span> + زمن المضارع (<span class="greek-text font-semibold">ενεστώτας</span>) للتخمين عما يفعله ستافروس الآن.'
+            },
+            {
+                id: 21,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Μάλλον θα __________ φύγει, όταν εμείς τηλεφωνήσαμε.',
+                options: ['α) έχει', 'β) είχε', 'γ) είναι', 'δ) ήταν'],
+                correctIndex: 1,
+                explanation: 'صيغة الافتراض في الماضي قبل حدث آخر تتكون من <span class="greek-text font-semibold">θα</span> + الماضي الأتم (<span class="greek-text font-semibold">είχε φύγει</span>).'
+            },
+            {
+                id: 22,
+                section: '2',
+                sectionTitle: 'ثانياً: صيغة الإمكان (Δυνητική) وصيغة الرغبة (Ευχετική) وصيغة الافتراض (Πιθανολογική)',
+                stem: 'Η Ρένα πήγε στη Γαλλία; Θα __________. Αυτή ταξίδεψε σ’ όλον τον κόσμο!',
+                options: ['α) πάει', 'β) πήγε', 'γ) πήγαινε', 'δ) πηγαίνει'],
+                correctIndex: 1,
+                explanation: 'الافتراض والتخمين لحدث وقع في الماضي يتكون من <span class="greek-text font-semibold">θα</span> + الماضي البسيط (<span class="greek-text font-semibold">πήγε</span>).'
+            },
+
+            // Section 3: الجمل الشرطية (23-31)
+            {
+                id: 23,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν διαβάζεις εφημερίδα κάθε μέρα, θα __________ τα νέα.',
+                options: ['α) μάθαινες', 'β) μαθαίνεις', 'γ) είχες μάθει', 'δ) έμαθες'],
+                correctIndex: 1,
+                explanation: 'النوع الأول من الجمل الشرطية (حدث واقعي في الحاضر أو المستقبل): فعل الشرط مضارع (<span class="greek-text font-semibold">διαβάζεις</span>) وجواب الشرط <span class="greek-text font-semibold">θα</span> + مضارع (<span class="greek-text font-semibold">μαθαίνεις</span>).'
+            },
+            {
+                id: 24,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν τρως πολύ, θα __________.',
+                options: ['α) πάχυνες', 'β) παχύνεις', 'γ) πάχαινες', 'δ) είχες παχύνει'],
+                correctIndex: 1,
+                explanation: 'جملة شرطية واقعية (النوع الأول): فعل الشرط <span class="greek-text font-semibold">αν τρως</span> وجواب الشرط <span class="greek-text font-semibold">θα</span> + المصدر البسيط (<span class="greek-text font-semibold">παχύνεις</span>).'
+            },
+            {
+                id: 25,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν δεις το Γιάννη, __________ του να μου τηλεφωνήσει.',
+                options: ['α) έλεγες', 'β) πες', 'γ) είπες', 'δ) θα έλεγες'],
+                correctIndex: 1,
+                explanation: 'في الجملة الشرطية الواقعية يمكن أن يأتي جواب الشرط في صيغة الأمر (<span class="greek-text font-semibold">προστακτική: πες</span>) دون أداة المستقبل <span class="greek-text font-semibold">θα</span>.'
+            },
+            {
+                id: 26,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν είχα τη διεύθυνσή του, θα του __________.',
+                options: ['α) γράψω', 'β) έγραφα', 'γ) έγραψα', 'δ) γράφω'],
+                correctIndex: 1,
+                explanation: 'النوع الثاني من الجمل الشرطية (غير قابل للتنفيذ في الحاضر): فعل الشرط <span class="greek-text font-semibold">αν</span> + ماضي مستمر (<span class="greek-text font-semibold">είχα</span>) وجواب الشرط <span class="greek-text font-semibold">θα</span> + ماضي مستمر (<span class="greek-text font-semibold">έγραφα</span>).'
+            },
+            {
+                id: 27,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν __________ στο θέατρο χθες, θα σε παίρναμε μαζί μας.',
+                options: ['α) πάμε', 'β) πηγαίναμε', 'γ) πήγαμε', 'δ) πηγαίνουμε'],
+                correctIndex: 1,
+                explanation: 'جواب الشرط جاء بصيغة الإمكان (<span class="greek-text font-semibold">θα παίρναμε</span>)، لذا يتكون فعل الشرط من <span class="greek-text font-semibold">αν</span> + الماضي المستمر (<span class="greek-text font-semibold">πηγαίναμε</span>).'
+            },
+            {
+                id: 28,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν πρόσεχε λιγάκι το φαγητό του, δε θα __________ η καρδιά του.',
+                options: ['α) πάθει', 'β) πάθαινε', 'γ) έπαθε', 'δ) παθαίνει'],
+                correctIndex: 1,
+                explanation: 'فعل الشرط <span class="greek-text font-semibold">αν πρόσεχε</span> (ماضي مستمر)، فيكون جواب الشرط بصيغة الإمكان <span class="greek-text font-semibold">δε θα πάθαινε</span>.'
+            },
+            {
+                id: 29,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Θα είχα βρει εισιτήρια για το θέατρο, αν __________ νωρίτερα.',
+                options: ['α) πάω', 'β) είχα πάει', 'γ) πήγα', 'δ) πηγαίνω'],
+                correctIndex: 1,
+                explanation: 'النوع الثالث (مستحيل التنفيذ في الماضي): جواب الشرط <span class="greek-text font-semibold">θα είχα βρει</span> وفعل الشرط <span class="greek-text font-semibold">αν</span> + الماضي الأتم (<span class="greek-text font-semibold">είχα πάει</span>).'
+            },
+            {
+                id: 30,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν είχε πάρει το τηλεγράφημα, θα μου __________ οπωσδήποτε λεφτά.',
+                options: ['α) στείλει', 'β) έστελνε', 'γ) έστειλε', 'δ) στέλνει'],
+                correctIndex: 1,
+                explanation: 'في الشرط المستحيل في الماضي (<span class="greek-text font-semibold">αν είχε πάρει</span>) يمكن أن يأتي جواب الشرط من <span class="greek-text font-semibold">θα</span> + الماضي المستمر (<span class="greek-text font-semibold">έστελνε</span>).'
+            },
+            {
+                id: 31,
+                section: '3',
+                sectionTitle: 'ثالثاً: الجمل الشرطية (Υποθετικές προτάσεις)',
+                stem: 'Αν δε χάζευες τόσο στην τάξη, κάτι θα __________ μάθει.',
+                options: ['α) έχεις', 'β) είχες', 'γ) είσαι', 'δ) ήσουν'],
+                correctIndex: 1,
+                explanation: 'فعل الشرط في الماضي المستمر (<span class="greek-text font-semibold">αν δε χάζευες</span>) للتعبير عن الندم/الاستحالة في الماضي، وجواب الشرط <span class="greek-text font-semibold">θα</span> + الماضي الأتم (<span class="greek-text font-semibold">είχες μάθει</span>).'
+            },
+
+            // Section 4: النصوص والتعبيرات والمفردات (32-40)
+            {
+                id: 32,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Στον διάλογο «Πρόσκληση για φαγητό», γιατί δε θα έρθει νωρίς ο Νίκος;',
+                options: [
+                    'α) Επειδή είναι άρρωστος.',
+                    'β) Επειδή πλησιάζουν οι εξετάσεις και έχει διάβασμα.',
+                    'γ) Επειδή δε του αρέσουν οι μεζέδες της Κυβέλης.',
+                    'δ) Επειδή θα πάει εκδρομή.'
+                ],
+                correctIndex: 1,
+                explanation: 'بحسب نص الحوار، اعتذر نيكوس عن الحضور مبكراً لأن لديه مذاكرة بسبب اقتراب الامتحانات (<span class="greek-text font-semibold">έχω λίγο διάβασμα... φταίνε οι εξετάσεις που πλησιάζουν</span>).'
+            },
+            {
+                id: 33,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Τι σημαίνει η έκφραση «αν το ρίχνω λίγο έξω πότε πότε»;',
+                options: [
+                    'α) Αν διαβάζω όλη τη νύχτα.',
+                    'β) Αν βγαίνω έξω και διασκεδάζω λίγο πού και πού.',
+                    'γ) Αν πετάω τα πράγματα έξω από το σπίτι.',
+                    'δ) Αν κοιμάμαι νωρίς κάθε βράδυ.'
+                ],
+                correctIndex: 1,
+                explanation: 'التعبير الاصطلاحي <span class="greek-text font-semibold">το ρίχνω έξω</span> يعني الخروج للترويح عن النفس والاستمتاع بالوقت.'
+            },
+            {
+                id: 34,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Με __________ κάνεις παρέα;',
+                options: ['α) ποιους', 'β) ποιο', 'γ) πού', 'δ) πώς'],
+                correctIndex: 0,
+                explanation: 'من التعبيرات الواردة في الدرس: <span class="greek-text font-semibold">Με ποιους κάνεις παρέα;</span> بمعنى «مع من تترافق / تعمل صحبة؟».'
+            },
+            {
+                id: 35,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Η ατμόσφαιρα στη μεγάλη πόλη είναι πολύ __________.',
+                options: ['α) ξένοιαστη', 'β) μολυσμένη', 'γ) τίμια', 'δ) έρημη'],
+                correctIndex: 1,
+                explanation: 'من تعبيرات المحاضرة: <span class="greek-text font-semibold">Η ατμόσφαιρα είναι μολυσμένη</span> وتعني «الجو ملوث».'
+            },
+            {
+                id: 36,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Το αντίθετο της λέξης «ελεύθερος» είναι:',
+                options: ['α) τίμιος', 'β) σκλαβωμένος', 'γ) ξένοιαστος', 'δ) άγνωστος'],
+                correctIndex: 1,
+                explanation: 'كلمة <span class="greek-text font-semibold">ελεύθερος</span> تعني «حر»، وعكسها في قائمة المفردات والتعبيرات <span class="greek-text font-semibold">σκλαβωμένος</span> بمعنى «مستعبد».'
+            },
+            {
+                id: 37,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Η λέξη «επίτηδες» σημαίνει:',
+                options: ['α) δύσκολα', 'β) σκόπιμα (εσκεμμένα)', 'γ) άλλωστε', 'δ) οπωσδήποτε'],
+                correctIndex: 1,
+                explanation: 'الظرف <span class="greek-text font-semibold">επίτηδες</span> يعني «قصداً / عمداً»، ومرادفه في اليونانية <span class="greek-text font-semibold">σκόπιμα</span>.'
+            },
+            {
+                id: 38,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Ποια λέξη σημαίνει «αυτός που δεν έχει έννοιες, ήσυχος»;',
+                options: ['α) μολυσμένος', 'β) ξένοιαστος', 'γ) κατειλημμένος', 'δ) έρημος'],
+                correctIndex: 1,
+                explanation: 'الصفة <span class="greek-text font-semibold">ξένοιαστος, η, ο</span> تعني «هادئ البال / خالي البال».'
+            },
+            {
+                id: 39,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Ο όρος «απραγματοποίητος, η, ο» σημαίνει:',
+                options: [
+                    'α) αυτός που μπορεί να γίνει',
+                    'β) αυτός που δε μπορεί να πραγματοποιηθεί',
+                    'γ) αυτός που είναι γνωστός',
+                    'δ) αυτός που είναι παντρεμένος'
+                ],
+                correctIndex: 1,
+                explanation: 'الصفة <span class="greek-text font-semibold">απραγματοποίητος, η, ο</span> تعني «مستحيل الحدوث / غير قابل للتحقيق».'
+            },
+            {
+                id: 40,
+                section: '4',
+                sectionTitle: 'رابعاً: النصوص والتعبيرات والمفردات (Εκφράσεις και Λεξιλόγιο)',
+                stem: 'Με το __________ τρώμε τη σούπα και με το πιρούνι το φαγητό.',
+                options: ['α) κουτάλι', 'β) τραπεζομάντιλο', 'γ) εγγόνι', 'δ) φέρι-μποτ'],
+                correctIndex: 0,
+                explanation: 'كلمة <span class="greek-text font-semibold">κουτάλι, το</span> تعني «ملعقة» وهي الأداة التي يؤكل بها الحساء (الشوربة)، بينما <span class="greek-text font-semibold">πιρούνι</span> تعني شوكة.'
+            },
+
+            // Section 5: حدد نوع الصيغة أو الدلالة البلاغية (اختيارات باللغة اليونانية) (41-60)
+            {
+                id: 41,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Θα την αγόραζα αυτή την μπλούζα, αλλά δε μου φτάνουν τα λεφτά.»',
+                options: ['α) Δυνητική', 'β) Ευχετική', 'γ) Πιθανολογική', 'δ) Προσταγή'],
+                correctIndex: 0,
+                explanation: 'تتكون الجملة من علامة المستقبل <span class="greek-text font-semibold">θα</span> + الماضي المستمر (<span class="greek-text font-semibold">αγόραζα</span>) للتعبير عن حدث غير محتمل الوقوع في الماضي بسبب نقص المال، وهي <strong>صيغة الإمكان (<span class="greek-text font-semibold">Δυνητική</span>)</strong>.'
+            },
+            {
+                id: 42,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Τι να κάνω; Να το αγοράσω ή να μην το αγοράσω αυτό το πουκάμισο;»',
+                options: ['α) Παραχώρηση', 'β) Απορία', 'γ) Υποθετική πρόταση', 'δ) Πιθανολογική'],
+                correctIndex: 1,
+                explanation: 'استخدام المصدر في أسلوب الاستفهام والتردد (<span class="greek-text font-semibold">Τι να κάνω; Να... ή να μην...</span>) يعبر عن <strong>الحيرة والتعجب (<span class="greek-text font-semibold">Απορία</span>)</strong>.'
+            },
+            {
+                id: 43,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Μακάρι να τον βρω εκεί.»',
+                options: ['α) Προσταγή', 'β) Ευχετική', 'γ) Δυνητική', 'δ) Υποθετική πρόταση'],
+                correctIndex: 1,
+                explanation: 'وجود أداة التمني <span class="greek-text font-semibold">Μακάρι να</span> مع المصدر (<span class="greek-text font-semibold">βρω</span>) يعبر عن رغبة محتملة الحدوث في الحاضر أو المستقبل، وهي <strong>صيغة التمني (<span class="greek-text font-semibold">Ευχετική</span>)</strong>.'
+            },
+            {
+                id: 44,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Άραγε, τι να κάνει ο Σταύρος τώρα; Θα διαβάζει.»',
+                options: ['α) Υποθετική πρόταση', 'β) Πιθανολογική', 'γ) Παραχώρηση', 'δ) Προσταγή'],
+                correctIndex: 1,
+                explanation: 'تتكون من <span class="greek-text font-semibold">θα</span> + المضارع (<span class="greek-text font-semibold">διαβάζει</span>) مع قرينة التساؤل <span class="greek-text font-semibold">Άραγε</span> للتخمين عما يفعله الشخص الآن، وهي <strong>صيغة الافتراض/التخمين (<span class="greek-text font-semibold">Πιθανολογική</span>)</strong>.'
+            },
+            {
+                id: 45,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Μην του δίνεις τσιγάρο, δεν κάνει να καπνίζει!»',
+                options: ['α) Ευχετική', 'β) Προσταγή', 'γ) Δυνητική', 'δ) Απορία'],
+                correctIndex: 1,
+                explanation: 'تبدأ الجملة بأداة النهي <span class="greek-text font-semibold">Μην</span> متبوعة بالمصدر المستمر (<span class="greek-text font-semibold">δίνεις</span>) للنهي عن فعل معين <strong>(<span class="greek-text font-semibold">Προσταγή</span>)</strong>.'
+            },
+            {
+                id: 46,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Ας πάει και το παιδί εκδρομή, δε θα πάθει τίποτα!»',
+                options: ['α) Παραχώρηση', 'β) Πιθανολογική', 'γ) Προσταγή', 'δ) Υποθετική πρόταση'],
+                correctIndex: 0,
+                explanation: 'تُستخدم أداة المصدر <span class="greek-text font-semibold">Ας</span> في هذا السياق لإظهار الموافقة و<strong>التنازل والسماح (<span class="greek-text font-semibold">Παραχώρηση</span>)</strong> للطفل بالذهاب.'
+            },
+            {
+                id: 47,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Αν τρως πολύ, θα παχύνεις.»',
+                options: ['α) Ευχετική', 'β) Υποθετική πρόταση', 'γ) Απορία', 'δ) Παραχώρηση'],
+                correctIndex: 1,
+                explanation: 'تتكون من أداة الشرط <span class="greek-text font-semibold">Αν</span> + فعل الشرط (<span class="greek-text font-semibold">τρως</span>) وجواب الشرط (<span class="greek-text font-semibold">θα παχύνεις</span>) لبيان حدث واقعي، فهي <strong>جملة شرطية (<span class="greek-text font-semibold">Υποθετική πρόταση</span>)</strong>.'
+            },
+            {
+                id: 48,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Ίσως έρθουν σε λίγο.»',
+                options: ['α) Προσταγή', 'β) Ενδεχόμενο', 'γ) Παραχώρηση', 'δ) Δυνητική'],
+                correctIndex: 1,
+                explanation: 'وجود أداة الاحتمال <span class="greek-text font-semibold">Ίσως</span> مع صيغة المصدر البسيط (<span class="greek-text font-semibold">έρθουν</span>) يدل على <strong>الاحتمال (<span class="greek-text font-semibold">Ενδεχόμενο</span>)</strong>.'
+            },
+            {
+                id: 49,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Θα ήθελα να ήξερα πολλές ξένες γλώσσες.»',
+                options: ['α) Ευχετική', 'β) Πιθανολογική', 'γ) Προσταγή', 'δ) Υποθετική πρόταση'],
+                correctIndex: 0,
+                explanation: 'تعبير التمني <span class="greek-text font-semibold">Θα ήθελα να</span> مع الماضي المستمر (<span class="greek-text font-semibold">ήξερα</span>) يفيد التمني غير المحتمل الحدوث في الحاضر، وهو <strong>صيغة التمني (<span class="greek-text font-semibold">Ευχετική</span>)</strong>.'
+            },
+            {
+                id: 50,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Θα σου είχα τηλεφωνήσει, αλλά το ξέχασα.»',
+                options: ['α) Δυνητική', 'β) Παραχώρηση', 'γ) Απορία', 'δ) Προσταγή'],
+                correctIndex: 0,
+                explanation: 'تتكون من <span class="greek-text font-semibold">θα</span> + الماضي الأتم (<span class="greek-text font-semibold">είχα τηλεφωνήσει</span>) للتعبير عن حدث كان ممكناً لكنه استحال وقوعه في الماضي، وهي <strong>صيغة الإمكان (<span class="greek-text font-semibold">Δυνητική</span>)</strong>.'
+            },
+            {
+                id: 51,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Η Ρένα πήγε στη Γαλλία; Θα πήγε.»',
+                options: ['α) Υποθετική πρόταση', 'β) Πιθανολογική', 'γ) Ευχετική', 'δ) Προσταγή'],
+                correctIndex: 1,
+                explanation: 'تتكون من <span class="greek-text font-semibold">θα</span> + الماضي البسيط (<span class="greek-text font-semibold">πήγε</span>) لتخمين وافتراض حدوث الفعل في الماضي، وهي <strong>صيغة التخمين (<span class="greek-text font-semibold">Πιθανολογική</span>)</strong>.'
+            },
+            {
+                id: 52,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Αν είχα τη διεύθυνσή του, θα του έγραφα.»',
+                options: ['α) Προσταγή', 'β) Υποθετική πρόταση', 'γ) Πιθανολογική', 'δ) Απορία'],
+                correctIndex: 1,
+                explanation: 'تبدأ بأداة الشرط <span class="greek-text font-semibold">Αν</span> + الماضي المستمر (<span class="greek-text font-semibold">είχα</span>) وجواب الشرط <span class="greek-text font-semibold">θα έγραφα</span> للتعبير عن شرط غير قابل للتنفيذ، فهي <strong>جملة شرطية (<span class="greek-text font-semibold">Υποθετική πρόταση</span>)</strong>.'
+            },
+            {
+                id: 53,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Πρέπει οπωσδήποτε να τελειώσω την εργασία μου ως το Πάσχα.»',
+                options: ['α) Υποτακτική', 'β) Πιθανολογική', 'γ) Δυνητική', 'δ) Απορία'],
+                correctIndex: 0,
+                explanation: 'تستخدم أداة المصدر <span class="greek-text font-semibold">να</span> مع الفعل (<span class="greek-text font-semibold">τελειώσω</span>) بعد <span class="greek-text font-semibold">Πρέπει</span> للإشارة إلى حدث مستقبلي، وهي <strong>صيغة المصدر (<span class="greek-text font-semibold">Υποτακτική</span>)</strong>.'
+            },
+            {
+                id: 54,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Ας μην είχαν τελειώσει ακόμη οι διακοπές.»',
+                options: ['α) Υποθετική πρόταση', 'β) Ευχετική', 'γ) Πιθανολογική', 'δ) Παραχώρηση'],
+                correctIndex: 1,
+                explanation: 'تستخدم <span class="greek-text font-semibold">Ας μην</span> مع الماضي الأتم (<span class="greek-text font-semibold">είχαν τελειώσει</span>) للتعبير عن رغبة مستحيلة الحدوث في الماضي، وهي <strong>صيغة التمني (<span class="greek-text font-semibold">Ευχετική</span>)</strong>.'
+            },
+            {
+                id: 55,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Θα πήγαινα μαζί τους, αλλά δεν μπορώ.»',
+                options: ['α) Δυνητική', 'β) Προσταγή', 'γ) Απορία', 'δ) Πιθανολογική'],
+                correctIndex: 0,
+                explanation: 'تتكون من <span class="greek-text font-semibold">θα</span> + الماضي المستمر (<span class="greek-text font-semibold">πήγαινα</span>) للتعبير عن حدث محتمل في المستقبل يعوقه عائق، وهي <strong>صيغة الإمكان (<span class="greek-text font-semibold">Δυνητική</span>)</strong>.'
+            },
+            {
+                id: 56,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Μόλις φτάσεις, θέλω να μου στείλεις ένα τηλεγράφημα.»',
+                options: ['α) Πιθανολογική', 'β) Υποτακτική', 'γ) Δυνητική', 'δ) Προσταγή'],
+                correctIndex: 1,
+                explanation: 'استخدام المصدر <span class="greek-text font-semibold">να στείλεις</span> بعد <span class="greek-text font-semibold">θέλω</span> يعبر عن الشيء الذي نرغب في حدوثه، وهي <strong>صيغة المصدر (<span class="greek-text font-semibold">Υποτακτική</span>)</strong>.'
+            },
+            {
+                id: 57,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Καλύτερα να με έλεγαν Ελπίδα παρά Γλυκερία.»',
+                options: ['α) Προσταγή', 'β) Ευχετική', 'γ) Υποθετική πρόταση', 'δ) Πιθανολογική'],
+                correctIndex: 1,
+                explanation: 'تعبير <span class="greek-text font-semibold">Καλύτερα να</span> متبوعاً بالماضي المستمر (<span class="greek-text font-semibold">έλεγαν</span>) يعبر عن تمني أمر غير محتمل الحدوث في الحاضر، وهي <strong>صيغة التمني (<span class="greek-text font-semibold">Ευχετική</span>)</strong>.'
+            },
+            {
+                id: 58,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Μάλλον θα είχε φύγει, όταν εμείς τηλεφωνήσαμε.»',
+                options: ['α) Πιθανολογική', 'β) Παραχώρηση', 'γ) Υποθετική πρόταση', 'δ) Απορία'],
+                correctIndex: 0,
+                explanation: 'تتكون من <span class="greek-text font-semibold">θα</span> + الماضي الأتم (<span class="greek-text font-semibold">είχε φύγει</span>) مع <span class="greek-text font-semibold">Μάλλον</span> للتخمين والافتراض في الماضي، وهي <strong>صيغة التخمين (<span class="greek-text font-semibold">Πιθανολογική</span>)</strong>.'
+            },
+            {
+                id: 59,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Αν είχε πάρει το τηλεγράφημα, θα μου έστελνε οπωσδήποτε λεφτά.»',
+                options: ['α) Προσταγή', 'β) Υποθετική πρόταση', 'γ) Ευχετική', 'δ) Απορία'],
+                correctIndex: 1,
+                explanation: 'تتكون من <span class="greek-text font-semibold">Αν</span> + الماضي الأتم (<span class="greek-text font-semibold">είχε πάρει</span>) وجواب الشرط <span class="greek-text font-semibold">θα έστελνε</span> للتعبير عن شرط مستحيل التنفيذ في الماضي، فهي <strong>جملة شرطية (<span class="greek-text font-semibold">Υποθετική πρόταση</span>)</strong>.'
+            },
+            {
+                id: 60,
+                section: '5',
+                sectionTitle: 'خامساً: حدد نوع الصيغة أو الدلالة البلاغية للجملة (Είδος έγκλισης ή σημασία)',
+                stem: '«Τι καλά να έχει πάρει το γράμμα μου.»',
+                options: ['α) Πιθανολογική', 'β) Ευχετική', 'γ) Προσταγή', 'δ) Παραχώρηση'],
+                correctIndex: 1,
+                explanation: 'تعبير الرغبة <span class="greek-text font-semibold">Τι καλά να</span> مع الماضي التام (<span class="greek-text font-semibold">έχει πάρει</span>) يعبر عن رغبة محتملة الحدوث في الماضي، وهي <strong>صيغة التمني (<span class="greek-text font-semibold">Ευχετική</span>)</strong>.'
+            }
+        ];
+
+        // Application State
+        let userAnswers = {}; // { questionId: selectedOptionIndex }
+        let gradingMode = 'instant'; // 'instant' | 'exam'
+        let examSubmitted = false;
+        let currentFilter = 'all';
+
+        // Initialize Theme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('greek_quiz_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('greek_quiz_theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // Set Grading Mode
+        function setGradingMode(mode) {
+            gradingMode = mode;
+            const btnInstant = document.getElementById('mode-instant');
+            const btnExam = document.getElementById('mode-exam');
+            const btnSubmit = document.getElementById('btn-submit-exam');
+
+            if (mode === 'instant') {
+                btnInstant.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-primary-600 text-white shadow-sm';
+                btnExam.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900';
+                btnSubmit.classList.add('hidden');
+            } else {
+                btnExam.className = 'px-3 py-1.5 rounded-lg font-bold transition-all bg-primary-600 text-white shadow-sm';
+                btnInstant.className = 'px-3 py-1.5 rounded-lg font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900';
+                if (!examSubmitted) {
+                    btnSubmit.classList.remove('hidden');
+                }
+            }
+            updateStats();
+            renderQuestions();
+        }
+
+        // Set Category/Status Filter
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-filter') === filter;
+                if (filter === 'wrong') {
+                    if (isTarget) {
+                        btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow-sm';
+                    } else {
+                        btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+                    }
+                } else {
+                    if (btn.getAttribute('data-filter') === 'wrong') {
+                        btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100';
+                    } else if (isTarget) {
+                        btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-primary-900 text-white shadow-sm';
+                    } else {
+                        btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+                    }
+                }
+            });
+            renderQuestions();
+        }
+
+        // Handle Answer Selection
+        function selectOption(questionId, optionIndex) {
+            if (gradingMode === 'exam' && examSubmitted) return;
+            if (gradingMode === 'instant' && userAnswers[questionId] !== undefined) return;
+
+            userAnswers[questionId] = optionIndex;
+            updateStats();
+            renderQuestions();
+        }
+
+        // Submit Exam
+        function submitExam() {
+            examSubmitted = true;
+            document.getElementById('btn-submit-exam').classList.add('hidden');
+            const banner = document.getElementById('result-banner');
+            banner.classList.remove('hidden');
+
+            let correct = 0;
+            questionsData.forEach(q => {
+                if (userAnswers[q.id] === q.correctIndex) correct++;
+            });
+            const pct = Math.round((correct / questionsData.length) * 100);
+            document.getElementById('result-score').textContent = `${correct} / ${questionsData.length}`;
+            document.getElementById('result-percentage').textContent = `${pct}%`;
+
+            let msg = 'ممتاز جداً! مستوى رائع في قواعد اللغة اليونانية.';
+            if (pct < 50) msg = 'تحتاج إلى مراجعة قواعد المحاضرة مرة أخرى. راجع الشروحات أدناه.';
+            else if (pct < 75) msg = 'جيد! يمكنك مراجعة الأسئلة الخاطئة لتثبيت القواعد.';
+            else if (pct < 90) msg = 'جيد جداً! أداء متميز في معظم محاور المحاضرة.';
+            document.getElementById('result-subtitle').textContent = msg;
+
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            updateStats();
+            renderQuestions();
+        }
+
+        // Reset Handlers
+        function confirmReset() {
+            document.getElementById('reset-confirm-box').classList.remove('hidden');
+        }
+
+        function cancelReset() {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            examSubmitted = false;
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+            document.getElementById('result-banner').classList.add('hidden');
+            if (gradingMode === 'exam') {
+                document.getElementById('btn-submit-exam').classList.remove('hidden');
+            }
+            if (currentFilter === 'wrong') {
+                setFilter('all');
+            } else {
+                updateStats();
+                renderQuestions();
+            }
+        }
+
+        // Update Top Counters & Progress Bar
+        function updateStats() {
+            const total = questionsData.length;
+            const answeredIds = Object.keys(userAnswers).map(Number);
+            const answeredCount = answeredIds.length;
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            const showCorrection = gradingMode === 'instant' || examSubmitted;
+
+            if (showCorrection) {
+                answeredIds.forEach(id => {
+                    const q = questionsData.find(item => item.id === id);
+                    if (q && userAnswers[id] === q.correctIndex) {
+                        correctCount++;
+                    } else {
+                        wrongCount++;
+                    }
+                });
+            }
+
+            document.getElementById('stat-answered').textContent = answeredCount;
+            document.getElementById('stat-correct').textContent = showCorrection ? correctCount : '—';
+            document.getElementById('stat-wrong').textContent = showCorrection ? wrongCount : '—';
+            document.getElementById('wrong-filter-count').textContent = showCorrection ? wrongCount : 0;
+
+            const pct = Math.round((answeredCount / total) * 100);
+            document.getElementById('stat-percent').textContent = `التقدم: ${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // Render Questions List
+        function renderQuestions() {
+            const container = document.getElementById('questions-list');
+            const emptyState = document.getElementById('empty-state');
+            const showCorrection = gradingMode === 'instant' || examSubmitted;
+
+            const filtered = questionsData.filter(q => {
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'unanswered') return userAnswers[q.id] === undefined;
+                if (currentFilter === 'wrong') {
+                    return showCorrection && userAnswers[q.id] !== undefined && userAnswers[q.id] !== q.correctIndex;
+                }
+                return q.section === currentFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            let lastSection = null;
+            let html = '';
+
+            filtered.forEach(q => {
+                // Section Header Divider
+                if (q.section !== lastSection) {
+                    lastSection = q.section;
+                    html += `
+                        <div class="pt-3 pb-1">
+                            <h2 class="text-base sm:text-lg font-extrabold text-primary-900 dark:text-blue-400 border-r-4 border-amber-500 pr-3">
+                                ${q.sectionTitle}
+                            </h2>
+                        </div>
+                    `;
+                }
+
+                const userChoice = userAnswers[q.id];
+                const isAnswered = userChoice !== undefined;
+                const isCorrect = isAnswered && userChoice === q.correctIndex;
+                const revealed = isAnswered && showCorrection;
+
+                // Card border styling
+                let cardBorder = 'border-slate-200 dark:border-slate-800';
+                if (revealed) {
+                    cardBorder = isCorrect
+                        ? 'border-emerald-400 dark:border-emerald-700 ring-1 ring-emerald-400/30'
+                        : 'border-rose-400 dark:border-rose-700 ring-1 ring-rose-400/30';
+                }
+
+                // Options HTML
+                let optionsHtml = '';
+                q.options.forEach((optText, idx) => {
+                    let btnClass = 'w-full text-left greek-text px-4 py-3 rounded-xl border text-sm sm:text-base font-medium transition-all flex items-center justify-between gap-3 ';
+                    let badgeHtml = '';
+
+                    if (!revealed) {
+                        if (userChoice === idx) {
+                            btnClass += 'bg-primary-50 dark:bg-blue-950/60 border-primary-500 text-primary-900 dark:text-blue-200 font-semibold';
+                            badgeHtml = '<span class="text-xs font-arabic px-2 py-0.5 rounded-md bg-primary-600 text-white">إجابتك</span>';
+                        } else {
+                            btnClass += 'bg-slate-50/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-blue-50/70 dark:hover:bg-slate-800 hover:border-primary-400 cursor-pointer';
+                        }
+                    } else {
+                        if (idx === q.correctIndex) {
+                            btnClass += 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
+                            badgeHtml = '<span class="text-xs font-arabic px-2.5 py-0.5 rounded-md bg-emerald-600 text-white flex items-center gap-1">✓ صحيحة</span>';
+                        } else if (idx === userChoice && idx !== q.correctIndex) {
+                            btnClass += 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200 font-semibold';
+                            badgeHtml = '<span class="text-xs font-arabic px-2.5 py-0.5 rounded-md bg-rose-600 text-white flex items-center gap-1">✕ إجابتك</span>';
+                        } else {
+                            btnClass += 'bg-slate-50/40 dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-75';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button type="button" onclick="selectOption(${q.id}, ${idx})" class="${btnClass}">
+                            <span>${optText}</span>
+                            ${badgeHtml}
+                        </button>
+                    `;
+                });
+
+                // Explanation Box HTML
+                let explanationHtml = '';
+                if (revealed) {
+                    explanationHtml = `
+                        <div class="mt-4 p-3.5 rounded-xl ${isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70' : 'bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70'} text-xs sm:text-sm leading-relaxed">
+                            <div class="font-bold mb-1 ${isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}">
+                                ${isCorrect ? 'أحسنت! سبب الاختيار والقاعدة:' : 'التوضيح والقاعدة النحوية:'}
+                            </div>
+                            <div class="text-slate-700 dark:text-slate-300">
+                                ${q.explanation}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div id="q-card-${q.id}" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border ${cardBorder} shadow-sm transition-all">
+                        <div class="flex items-start justify-between gap-3 mb-3.5">
+                            <div class="greek-text text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-relaxed flex-1">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary-900 dark:bg-blue-600 text-white text-xs font-bold mr-2 align-middle">${q.id}</span>
+                                <span>${q.stem}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${explanationHtml}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Boot App
+        initTheme();
+        updateStats();
+        renderQuestions();
+    </script>
+</body>
+</html>
