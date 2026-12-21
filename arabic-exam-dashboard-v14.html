@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داشبورد الامتحان الإلكتروني — اللغة العربية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f6;
+      --text: #161922; --muted: #5a6275; --border: #dfe4ee;
+      --accent: #1d4ed8; --accent-soft: rgba(29, 78, 216, 0.1);
+      --ok: #15803d; --ok-soft: rgba(21, 128, 61, 0.12);
+      --bad: #b91c1c; --bad-soft: rgba(185, 28, 28, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0e1117; --surface: #161b26; --surface-2: #1f2737;
+      --text: #eef2f8; --muted: #9aa5bd; --border: #2a3448;
+      --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.14);
+      --ok: #4ade80; --ok-soft: rgba(74, 222, 128, 0.14);
+      --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; margin: 0; font-family: 'Cairo', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    .topbar { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(12px); background: color-mix(in srgb, var(--surface) 88%, transparent); border-bottom: 1px solid var(--border); padding: 12px 18px; }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+    .badge { font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input { font-family: inherit; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 7px 12px; font-size: 0.9rem; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+
+    /* Front-door / Hub View */
+    .hub-wrap { max-width: 1200px; margin: 26px auto 40px; padding: 0 16px; }
+    .hub-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px; box-shadow: var(--shadow); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    .hub-hero h1 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 800; }
+    .hub-hero p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 960px) { .hub-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .hub-grid { grid-template-columns: 1fr; } }
+    .hub-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); cursor: pointer; text-align: right; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .hub-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 14px 30px rgba(29, 78, 216, 0.12); }
+    .hub-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hub-pill { font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .hub-title { font-size: 1.15rem; font-weight: 800; margin: 2px 0 4px; }
+    .hub-desc { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .hub-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--border); }
+    .hub-cta { font-weight: 800; color: var(--accent); }
+
+    /* Workspace View */
+    .layout-shell { max-width: 1200px; margin: 22px auto 32px; padding: 0 16px; display: grid; grid-template-columns: 265px 1fr; gap: 20px; align-items: start; }
+    .dash-sidebar { position: sticky; top: 76px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+    .dash-menu { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 14px; }
+    .dash-item { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 700; text-align: right; }
+    .dash-item.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .dash-count { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
+
+    .container { display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; min-width: 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; min-width: 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .stat { background: var(--surface-2); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat .num { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+    .stat .lbl { font-size: 0.8rem; color: var(--muted); }
+    .progress-wrap { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); min-width: 0; }
+    .q-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 0.85rem; color: var(--muted); }
+    .q-text { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .opt { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); cursor: pointer; text-align: right; }
+    .opt input { margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+    .opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+    .feedback { margin-top: 10px; font-size: 0.9rem; font-weight: 700; display: none; }
+
+    .sidebar { position: sticky; top: 76px; }
+    .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; max-height: 360px; overflow-y: auto; }
+    .nav-btn { padding: 5px 0; font-size: 0.78rem; border-radius: 7px; text-align: center; background: var(--surface-2); border: 1px solid var(--border); }
+    .nav-btn.answered { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .nav-btn.is-correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .nav-btn.is-wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+    .result-box { display: none; border: 2px solid var(--accent); }
+
+    .essay-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .essay-card textarea { width: 100%; min-height: 86px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; resize: vertical; }
+    .model-ans { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-weight: 700; display: none; }
+    .pack-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+
+    .summary-box { max-width: 1200px; margin: 0 auto 56px; padding: 22px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+    .summary-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .summary-tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-weight: 800; }
+    .summary-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .summary-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .summary-item h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+    .summary-item p { margin: 0; font-size: 0.92rem; }
+
+    @media (max-width: 1100px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static !important; }
+    }
+    @media (max-width: 980px) {
+      .layout-shell { grid-template-columns: 1fr; }
+      .dash-sidebar { position: static !important; }
+    }
+    @media (max-width: 650px) {
+      .options { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 12px; }
+      .brand { font-size: 0.95rem; width: 100%; justify-content: space-between; }
+      .controls { width: 100%; justify-content: flex-start; }
+      .controls > * { flex: 1 1 auto; min-width: 0; }
+      .layout-shell, .hub-wrap { margin: 14px auto 24px; padding: 0 10px; gap: 12px; }
+      .card, .q-card, .dash-sidebar, .summary-box, .hub-hero, .hub-card { padding: 14px; border-radius: 12px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-grid { grid-template-columns: repeat(5, 1fr); max-height: 220px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .summary-tabs { flex-direction: column; width: 100%; }
+      .summary-tab { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>داشبورد الامتحان الإلكتروني</span>
+        <span class="badge" id="activeSectionBadge">الواجهة الرئيسية</span>
+      </div>
+      <div class="controls">
+        <button id="homeBtn" type="button">الواجهة الرئيسية</button>
+        <select id="modeSelect" aria-label="وضع الاختبار">
+          <option value="exam">وضع الامتحان (تصحيح عند التسليم)</option>
+          <option value="instant">وضع التدريب (تصحيح فوري)</option>
+        </select>
+        <button id="themeBtn" type="button">الوضع الليلي</button>
+        <button id="submitBtn" type="button" class="primary">تسليم القسم الحالي</button>
+        <button id="resetBtn" type="button">إعادة ضبط</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- الواجهة الخارجية (كروت الدخول) -->
+  <section class="hub-wrap" id="homeHub">
+    <div class="hub-hero">
+      <div>
+        <h1>اختر قسم الامتحان للبدء</h1>
+        <p>اضغط على أي كارت لفتح أسئلته مباشرة، أو ابدأ من «الأسئلة كلها» (199 سؤالًا).</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.9rem; color:var(--muted);">
+        <span>الوقت: <strong id="hubTimerText">00:00</strong></span>
+        <span>•</span>
+        <span>المجاب إجماليًا: <strong id="hubAnsweredTotal">0 / 199</strong></span>
+      </div>
+    </div>
+
+    <div class="hub-grid">
+      <button type="button" class="hub-card" data-open-section="all">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-pill">شامل</span>
+            <span style="font-weight:800;">199 سؤال</span>
+          </div>
+          <div class="hub-title">الأسئلة كلها</div>
+          <p class="hub-desc">جميع أسئلة الفصل الأول والثاني والإضافات وبنك الـ 50 سؤالًا مع السؤال المقالي.</p>
+        </div>
+        <div class="hub-meta">
+          <span id="hubProg-all">0 مجاب</span>
+          <span class="hub-cta">فتح الأسئلة ←</span>
+        </div>
+      </button>
+
+      <button type="button" class="hub-card" data-open-section="ch1">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-pill">الفصل الأول</span>
+            <span style="font-weight:800;">120 سؤال</span>
+          </div>
+          <div class="hub-title">أسئلة الفصل الأول</div>
+          <p class="hub-desc">الأخطاء اللغوية والأسلوبية، حروف الجر، المصاحبات اللفظية، والتراكيب.</p>
+        </div>
+        <div class="hub-meta">
+          <span id="hubProg-ch1">0 مجاب</span>
+          <span class="hub-cta">فتح الفصل الأول ←</span>
+        </div>
+      </button>
+
+      <button type="button" class="hub-card" data-open-section="ch2">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-pill">الفصل الثاني</span>
+            <span style="font-weight:800;">20 سؤال</span>
+          </div>
+          <div class="hub-title">أسئلة الفصل الثاني</div>
+          <p class="hub-desc">الفروق الدلالية والمفاهيم الدقيقة بين الألفاظ والمصطلحات.</p>
+        </div>
+        <div class="hub-meta">
+          <span id="hubProg-ch2">0 مجاب</span>
+          <span class="hub-cta">فتح الفصل الثاني ←</span>
+        </div>
+      </button>
+
+      <button type="button" class="hub-card" data-open-section="additions">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-pill">إضافات</span>
+            <span style="font-weight:800;">9 أسئلة</span>
+          </div>
+          <div class="hub-title">الإضافات والملاحظات</div>
+          <p class="hub-desc">أسئلة إضافية مركزة على التنبيهات الشائعة في المقرر.</p>
+        </div>
+        <div class="hub-meta">
+          <span id="hubProg-additions">0 مجاب</span>
+          <span class="hub-cta">فتح الإضافات ←</span>
+        </div>
+      </button>
+
+      <button type="button" class="hub-card" data-open-section="pack50">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-pill">تدريب مكثف</span>
+            <span style="font-weight:800;">50 + مقالي</span>
+          </div>
+          <div class="hub-title">50 اختياري + مقالي</div>
+          <p class="hub-desc">اختبار تدريبي بترتيب عشوائي متغير مع إمكانية خلط الاختيارات.</p>
+        </div>
+        <div class="hub-meta">
+          <span id="hubProg-pack50">0 مجاب</span>
+          <span class="hub-cta">بدء الاختبار ←</span>
+        </div>
+      </button>
+
+      <button type="button" class="hub-card" data-open-section="essay">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-pill">مقالي</span>
+            <span style="font-weight:800;">مساران</span>
+          </div>
+          <div class="hub-title">السؤال المقالي</div>
+          <p class="hub-desc">5 أخطاء لغوية مع الشرح أو 5 فروق دلالية مع نموذج الإجابة.</p>
+        </div>
+        <div class="hub-meta">
+          <span>حفظ تلقائي</span>
+          <span class="hub-cta">فتح المقالي ←</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- مساحة العمل الداخلية -->
+  <div class="layout-shell" id="workspaceShell" style="display:none;">
+    <aside class="dash-sidebar">
+      <div style="font-weight:800; display:flex; justify-content:space-between;">
+        <span>أقسام الامتحان</span>
+        <span style="font-size:0.78rem; color:var(--muted);">تنقل سريع</span>
+      </div>
+      <div class="dash-menu">
+        <button type="button" class="dash-item" data-section="all"><span>الأسئلة كلها</span><span class="dash-count">199</span></button>
+        <button type="button" class="dash-item" data-section="ch1"><span>الفصل الأول</span><span class="dash-count">120</span></button>
+        <button type="button" class="dash-item" data-section="ch2"><span>الفصل الثاني</span><span class="dash-count">20</span></button>
+        <button type="button" class="dash-item" data-section="additions"><span>الإضافات</span><span class="dash-count">9</span></button>
+        <button type="button" class="dash-item" data-section="essay"><span>السؤال المقالي</span><span class="dash-count">مساران</span></button>
+        <button type="button" class="dash-item" data-section="pack50"><span>50 اختياري + مقالي</span><span class="dash-count">50 + مقالي</span></button>
+        <button type="button" class="dash-item" data-section="summaries"><span>ملخص الفصلين</span><span class="dash-count">ص5–106</span></button>
+      </div>
+      <div style="font-size:0.84rem; color:var(--muted);">
+        <div>الوقت المستغرق: <strong id="timerText">00:00</strong></div>
+        <div style="margin-top:6px;">الحفظ التلقائي مفعل محليًا.</div>
+      </div>
+    </aside>
+
+    <main style="min-width:0;">
+      <div class="container">
+        <section style="min-width:0;">
+          <div class="card" id="statsCard">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong id="sectionHeading">لوحة تقدم — الأسئلة كلها</strong>
+              <input id="searchInput" type="search" placeholder="ابحث داخل القسم..." style="min-width:210px;" />
+            </div>
+            <div class="stats-grid">
+              <div class="stat"><div class="num" id="statAnswered">0</div><div class="lbl">تمت إجابتها</div></div>
+              <div class="stat"><div class="num" id="statRemaining">0</div><div class="lbl">المتبقية</div></div>
+              <div class="stat"><div class="num" id="statCorrect">0</div><div class="lbl">الصحيحة</div></div>
+              <div class="stat"><div class="num" id="statScore">0%</div><div class="lbl">النسبة</div></div>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          </div>
+
+          <div class="card result-box" id="resultCard">
+            <h2 style="margin:0 0 6px;">نتيجة القسم</h2>
+            <p id="resultSummary" style="margin:0 0 10px; font-weight:700;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="showWrongBtn">عرض الأخطاء فقط</button>
+              <button type="button" id="showAllBtn">عرض جميع الأسئلة</button>
+            </div>
+          </div>
+
+          <div id="questionsRoot"></div>
+
+          <div class="card" id="essayCard">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+              <div>
+                <strong style="font-size:1.05rem;">السؤال المقالي (اختر مسارًا واحدًا)</strong>
+                <div style="color:var(--muted); font-size:0.88rem;">5 أخطاء لغوية مع الشرح (الفصل الأول) أو 5 فروق دلالية (الفصل الثاني)</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="essayTrackSelect">
+                  <option value="ch1">الفصل الأول: 5 أخطاء لغوية</option>
+                  <option value="ch2">الفصل الثاني: 5 فروق دلالية</option>
+                </select>
+                <button type="button" id="toggleModelBtn">إظهار النموذج</button>
+              </div>
+            </div>
+            <div id="essayRoot" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <aside class="sidebar card" id="navSidebar">
+          <div style="font-weight:800; margin-bottom:10px;">خريطة القسم</div>
+          <div class="nav-grid" id="navGrid"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <section class="summary-box" id="summaryCardOuter">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div>
+        <strong style="font-size:1.12rem;">ملخص المقرر (خارج الداشبورد)</strong>
+        <div style="color:var(--muted); font-size:0.88rem;">الفصل الأول (ص 5–76) + الفصل الثاني (ص 77–106)</div>
+      </div>
+      <div class="summary-tabs">
+        <button type="button" class="summary-tab active" data-sum="all">كلا الفصلين</button>
+        <button type="button" class="summary-tab" data-sum="ch1">الفصل الأول (ص 5–76)</button>
+        <button type="button" class="summary-tab" data-sum="ch2">الفصل الثاني (ص 77–106)</button>
+      </div>
+    </div>
+    <div id="summaryContent"></div>
+  </section>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "chapter": 1, "q": "العبارة الصحيحة عند التعبير عن الأسف لوقوع خسارة هي:", "options": ["نحن آسفون للتأخير", "نحن آسفون على التأخير", "آسفون للمتضررين", "آسف لصديقي"], "answer": 1, "section": "ch1"}, {"id": 2, "chapter": 1, "q": "نستخدم «آسف لـ» عندما يكون الأسف:", "options": ["منصبًا على خطأ", "موجهًا إلى شخص أو اعتذارًا له", "عن فوات أمر", "عن خسارة مادية"], "answer": 1, "section": "ch1"}, {"id": 3, "chapter": 1, "q": "الصياغة الأفصح والأكثر إيجازًا للمشاركة هي:", "options": ["تعاونوا مع بعضهم البعض", "تحدثوا إلى بعضهم البعض", "تعاونوا مع بعضهم", "تصافح بعضهم البعض"], "answer": 2, "section": "ch1"}, {"id": 4, "chapter": 1, "q": "يُعد قول «قد أمسكوا ببعضهم البعض» من قبيل:", "options": ["الإيجاز البلاغي", "الحشو اللفظي", "التضمين النحوي", "المجاز المرسل"], "answer": 1, "section": "ch1"}, {"id": 5, "chapter": 1, "q": "كلمة «أَكِفّاء» (بكسر الكاف وتشديد الفاء) تعني:", "options": ["المؤهلين", "فاقدي البصر", "النظراء", "الجديرين بالمنصب"], "answer": 1, "section": "ch1"}, {"id": 6, "chapter": 1, "q": "جمع «كُفْء» بمعنى المؤهل والجدير هو:", "options": ["أكِفّاء", "أكفاء", "كفّات", "مكفوؤون"], "answer": 1, "section": "ch1"}, {"id": 7, "chapter": 1, "q": "يتعدى الفعل «تقاعس» بحرف الجر:", "options": ["في", "عن", "الباء", "إلى"], "answer": 1, "section": "ch1"}, {"id": 8, "chapter": 1, "q": "العبارة الأدق أسلوبًا في الكتابة الإدارية هي:", "options": ["تم إجراء التعديلات", "أُجريت التعديلات", "تم مناقشة النتائج", "تم إقرار الخطة"], "answer": 1, "section": "ch1"}, {"id": 9, "chapter": 1, "q": "استعمال «تم» مع المصدر في العربية المعاصرة شاع بتأثير:", "options": ["الشعر القديم", "اللغة الإدارية والترجمة", "السجع البديعي", "القياس الصرفي"], "answer": 1, "section": "ch1"}, {"id": 10, "chapter": 1, "q": "«اقتبس من الكتاب» تدل على:", "options": ["النقل بوساطة", "الأخذ المباشر من المصدر الأصلي", "الرواية غير المباشرة", "الشك في الرواية"], "answer": 1, "section": "ch1"}, {"id": 11, "chapter": 1, "q": "«اقتبس عن أحد الباحثين» تفيد:", "options": ["النقل المباشر من الأصل", "النقل بوساطة أو رواية غير مباشرة", "السرقة العلمية", "التلخيص الحرفي"], "answer": 1, "section": "ch1"}, {"id": 12, "chapter": 1, "q": "مخالفة المصاحبات اللفظية خطأ ينشأ غالبًا عن:", "options": ["مخالفة الإعراب", "اختيار تركيب لا يلائم الاستعمال العربي المألوف", "حذف التنوين", "قلب البناء"], "answer": 1, "section": "ch1"}, {"id": 13, "chapter": 1, "q": "الفعل الأدق مع كلمة «قرارًا» هو:", "options": ["أخذ", "اتخذ", "التقط", "حاز"], "answer": 1, "section": "ch1"}, {"id": 14, "chapter": 1, "q": "من معاني الفعل «أخذ» في العربية:", "options": ["إصدار القرارات", "التناول والحيازة", "تبني المواقف", "إقرار اللوائح"], "answer": 1, "section": "ch1"}, {"id": 15, "chapter": 1, "q": "التعبير الأفصح من التراكيب التالية هو:", "options": ["أعطى اهتمامًا للموضوع", "أولى الموضوع عنايةً كبيرة", "صنع نجاحًا باهرًا", "قابل الاحتياجات"], "answer": 1, "section": "ch1"}, {"id": 16, "chapter": 1, "q": "يتعدى الفعل «أولى» إلى:", "options": ["مفعول واحد", "مفعولين", "حرف جر واحد", "جار ومجرور فقط"], "answer": 1, "section": "ch1"}, {"id": 17, "chapter": 1, "q": "الصياغة الأوفق بالمصاحبات اللفظية للنجاح هي:", "options": ["صنع نجاحًا", "حقق نجاحًا", "أوجد نجاحًا", "أنشأ نجاحًا"], "answer": 1, "section": "ch1"}, {"id": 18, "chapter": 1, "q": "التركيب الصحيح في سياق «الفرق» هو:", "options": ["صنع فرقًا", "أحدث فرقًا", "أخذ فرقًا", "التقط فرقًا"], "answer": 1, "section": "ch1"}, {"id": 19, "chapter": 1, "q": "يُعد تركيب «صنع التاريخ» مقبولًا إذا أُريد به:", "options": ["الخطأ النحوي", "المجاز المشهور", "الإحصاء الرقمي", "التوثيق القانوني"], "answer": 1, "section": "ch1"}, {"id": 20, "chapter": 1, "q": "«اختلف العلماء في تفسير الظاهرة» يراد بها:", "options": ["التنازع على الملكية", "تباين الآراء ووجهات النظر", "الخصومة القضائية", "المقاطعة الشخصية"], "answer": 1, "section": "ch1"}, {"id": 21, "chapter": 1, "q": "«اختلف الشريكان على إدارة الشركة» تفيد:", "options": ["مخالفة الرأي", "التنازع أو التنافس على شيء", "الاتفاق المبدئي", "التراجع عن القرار"], "answer": 1, "section": "ch1"}, {"id": 22, "chapter": 1, "q": "«اختلف المدير مع الموظفين بشأن الخطة» تدل على:", "options": ["مخالفة شخص آخر في الرأي", "تقسيم التركة", "التنافس الرياضي", "إثبات الوثيقة"], "answer": 0, "section": "ch1"}, {"id": 23, "chapter": 1, "q": "الفعل الأدق لافتتاح مؤتمر رسمي هو:", "options": ["استهل", "افتتح", "أرجأ", "استطرد"], "answer": 1, "section": "ch1"}, {"id": 24, "chapter": 1, "q": "الفعل «استهل» يغلب استعماله في:", "options": ["تدشين الجسور", "بدء الكلام أو الدراسة بتمهيد أدبي", "توقيع العقود", "إغلاق الجلسات"], "answer": 1, "section": "ch1"}, {"id": 25, "chapter": 1, "q": "«رغب عن المناقشات غير العلمية» تعني:", "options": ["أقبل عليها", "زهد فيها وأعرض عنها", "تضرع فيها", "أصرّ عليها"], "answer": 1, "section": "ch1"}, {"id": 26, "chapter": 1, "q": "«رغب المريض إلى الله أن يمنّ عليه بالشفاء» تفيد:", "options": ["الإعراض", "التضرع والابتهال", "التنافس", "الشك"], "answer": 1, "section": "ch1"}, {"id": 27, "chapter": 1, "q": "«مصادر موثوقة» تعني:", "options": ["مُسجّلة في الشهر العقاري", "جديرة بالثقة ويُعتمد عليها", "مختومة بختم رسمي", "قديمة جدًا"], "answer": 1, "section": "ch1"}, {"id": 28, "chapter": 1, "q": "«عقد موثَّق لدى الشهر العقاري» تعني:", "options": ["مشكوك في صحته", "جرى توثيقه وإثباته رسميًا", "قابل للنقض", "غير مكتوب"], "answer": 1, "section": "ch1"}, {"id": 29, "chapter": 1, "q": "لفظ «بضع» يدل في الغالب على عدد بين:", "options": ["واحد واثنين", "ثلاثة وتسعة", "عشرة وعشرين", "مئة وألف"], "answer": 1, "section": "ch1"}, {"id": 30, "chapter": 1, "q": "الصياغة الصحيحة للعدد مع المؤنث هي:", "options": ["بضعة سنوات", "بضع سنوات", "بضعة ليالٍ", "بضعة ساعات"], "answer": 1, "section": "ch1"}, {"id": 31, "chapter": 1, "q": "«شكّ في صدق الشهادة» تتعلق بـ:", "options": ["ارتياب في أمانة الشخص", "الشك في صحة أمر أو خبر", "توثيق العقد", "إعلان البراءة"], "answer": 1, "section": "ch1"}, {"id": 32, "chapter": 1, "q": "«شكّ به القاضي» تفيد:", "options": ["الشك في مدة التقرير", "الريبة في شخصه وأمانته", "قبول شهادته", "تأجيل الجلسة"], "answer": 1, "section": "ch1"}, {"id": 33, "chapter": 1, "q": "الأصل في «حيث» أنها ظرف:", "options": ["زمان", "مكان", "تعليل", "استدراك"], "answer": 1, "section": "ch1"}, {"id": 34, "chapter": 1, "q": "الأفضل في الكتابة الأكاديمية عند التعليل هو:", "options": ["حيث", "لأن أو إذ", "أينما", "متى"], "answer": 1, "section": "ch1"}, {"id": 35, "chapter": 1, "q": "«سافرتُ أمسِ إلى الإسكندرية» تشير إلى:", "options": ["الزمن الماضي المطلق", "اليوم السابق مباشرة", "المستقبل القريب", "العصر الحديث"], "answer": 1, "section": "ch1"}, {"id": 36, "chapter": 1, "q": "«لن يعود الأمسُ بما مضى» تفيد:", "options": ["يومًا محددًا", "الزمن الماضي على وجه العموم", "الساعة السابقة", "الأسبوع الماضي"], "answer": 1, "section": "ch1"}, {"id": 37, "chapter": 1, "q": "الفعل «زعم» يعني:", "options": ["تولى القيادة", "ادعى أو نقل قولًا دون جزم بصحته", "ترأس الوفد", "أصدر حكمًا نهائيًا"], "answer": 1, "section": "ch1"}, {"id": 38, "chapter": 1, "q": "الفعل «تزعّم» يعني:", "options": ["كذب في الدعوى", "تولى الزعامة أو أصبح قائدًا", "تراجع عن رأيه", "استشار غيره"], "answer": 1, "section": "ch1"}, {"id": 39, "chapter": 1, "q": "«استأثر المدير بالقرار» تعني:", "options": ["استسلم للأمر", "انفرد به واختص نفسه دون غيره", "وقع في الأسر", "فوّض غيره"], "answer": 1, "section": "ch1"}, {"id": 40, "chapter": 1, "q": "«استأسر الجيش للعدو» تعني:", "options": ["انفرد بالرأي", "خضع وانقاد أو وقع في الأسر", "انتصر حاسمًا", "انسحب منظمًا"], "answer": 1, "section": "ch1"}, {"id": 41, "chapter": 1, "q": "الصواب في تعدية الفعل «وثق» بالمعنى المألوف هو:", "options": ["أثق فيك", "أثق بك", "أثق على قدراتك", "أثق من حديثه"], "answer": 1, "section": "ch1"}, {"id": 42, "chapter": 1, "q": "«أثّر في وعي الطلاب» تدل على:", "options": ["أثر مادي خارجي", "تغيير داخلي أو نفسي أو فكري", "تلف في المبنى", "تأخر في الجدول"], "answer": 1, "section": "ch1"}, {"id": 43, "chapter": 1, "q": "«أثّر على سير العملية التعليمية» تدل على:", "options": ["إخلاص داخلي", "أثر خارجي أو نتيجة مباشرة", "دعاء في السر", "تمنٍ قلبي"], "answer": 1, "section": "ch1"}, {"id": 44, "chapter": 1, "q": "«تأمّل الباحثُ اللوحةَ» تعني:", "options": ["رجا حصولها", "أمعن النظر والتفكر لفهمها", "تمنى وجودها", "شكّ في نسبتها"], "answer": 1, "section": "ch1"}, {"id": 45, "chapter": 1, "q": "«أملتُ منه المساعدة» تعني:", "options": ["فحصتُها بدقة", "رجوتُها وتوقعتُ حصولها", "أعرضتُ عنها", "استفسرتُ منها"], "answer": 1, "section": "ch1"}, {"id": 46, "chapter": 1, "q": "التركيب الأوفق بالعربية بدل «لعب تأثيرًا كبيرًا» هو:", "options": ["صنع تأثيرًا", "كان له تأثير كبير", "أخذ تأثيرًا", "التقط تأثيرًا"], "answer": 1, "section": "ch1"}, {"id": 47, "chapter": 1, "q": "«الفاعلية» تدل في الاستعمال المعاصر على:", "options": ["المناسبة الثقافية", "قدرة الشيء على إحداث الأثر المطلوب", "حفل الافتتاح", "عدد الحضور"], "answer": 1, "section": "ch1"}, {"id": 48, "chapter": 1, "q": "«الفعالية» تدل في الاستعمال المعاصر على:", "options": ["نسبة النجاح الإحصائية", "النشاط أو الحدث العام", "كفاءة الدواء", "معيار القياس"], "answer": 1, "section": "ch1"}, {"id": 49, "chapter": 1, "q": "الوصف الأدق في الكتابة الإدارية للأهمية هو:", "options": ["هام", "مهم", "هائم", "متيه"], "answer": 1, "section": "ch1"}, {"id": 50, "chapter": 1, "q": "المصاحبة اللفظية الأفصح مع «كلمة» في افتتاح المؤتمر هي:", "options": ["قدّم كلمة", "ألقى كلمة", "سلّم كلمة", "شحن كلمة"], "answer": 1, "section": "ch1"}, {"id": 51, "chapter": 1, "q": "«طرح المؤتمر عددًا من القضايا» تركز على:", "options": ["إشعال الفتنة", "عرضها وتقديمها للمناقشة", "إخفائها", "تجاهلها"], "answer": 1, "section": "ch1"}, {"id": 52, "chapter": 1, "q": "«أثار المقال قضيةً» تركز على:", "options": ["أرشفتها", "تحريك الاهتمام وإيقاظ النقاش حولها", "حذفها", "اختصارها"], "answer": 1, "section": "ch1"}, {"id": 53, "chapter": 1, "q": "«توصّل الباحث إلى نتائج جديدة» أدق أكاديميًا من «وصل» لأنها تدل على:", "options": ["وصول عارض", "بلوغ الغاية بعد بحث واجتهاد", "عبور الطريق", "انتهاء الوقت"], "answer": 1, "section": "ch1"}, {"id": 54, "chapter": 1, "q": "الفعل الأنسب للاقتران بـ «التحديات والأزمات» هو:", "options": ["يقابل", "يواجه", "يزور", "يرافق"], "answer": 1, "section": "ch1"}, {"id": 55, "chapter": 1, "q": "«استطرد المحاضر في ذكر قصة» تعني:", "options": ["واصل دون انقطاع", "خرج مؤقتًا عن الموضوع ثم عاد", "أنهى الجلسة", "كرر العبارة نفسها"], "answer": 1, "section": "ch1"}, {"id": 56, "chapter": 1, "q": "«تابع المحاضر شرحه» تعني:", "options": ["انحرف إلى قصة جانبية", "واصل الحديث أو العمل دون انقطاع", "اعتذر عن الحضور", "غيّر التخصص"], "answer": 1, "section": "ch1"}, {"id": 57, "chapter": 1, "q": "«ترجّح الرأي الأول» تعني:", "options": ["تذبذب بلا قرار", "مال أو غلب بعد موازنة ونظر", "اهتز بين طرفين", "سقط نهائيًا"], "answer": 1, "section": "ch1"}, {"id": 58, "chapter": 1, "q": "«تأرجحت الأسعار بين الارتفاع والانخفاض» تدل على:", "options": ["حسم الأمر", "التذبذب وعدم الاستقرار", "الثبات التام", "الزيادة المستمرة"], "answer": 1, "section": "ch1"}, {"id": 59, "chapter": 1, "q": "الفعل الأدق أكاديميًا بدل «يغطي الموضوع» هو:", "options": ["يلفّ الموضوع", "يتناول الموضوع أو يعالجه", "يدفن الموضوع", "يختم الموضوع"], "answer": 1, "section": "ch1"}, {"id": 60, "chapter": 1, "q": "الصياغة الصحيحة للخبرة هي:", "options": ["أخذ خبرة", "اكتسب خبرة", "التقط خبرة", "استعار خبرة"], "answer": 1, "section": "ch1"}, {"id": 61, "chapter": 1, "q": "«الإشكال» هو:", "options": ["قضية بحثية كبرى", "موضع غموض أو لبس جزئي", "منظومة أسئلة متكاملة", "فلسفة عامة"], "answer": 1, "section": "ch1"}, {"id": 62, "chapter": 1, "q": "«الإشكالية» هي:", "options": ["خطأ إملائي بسيط", "قضية عامة مركبة تضم عدة إشكالات", "حرف جر زائد", "تنوين كسر"], "answer": 1, "section": "ch1"}, {"id": 63, "chapter": 1, "q": "«الإنتاجية» تعبر عن:", "options": ["مقدار السلع فقط", "مؤشر كفاءة استثمار الموارد في تحقيق الإنتاج", "عدد العمال", "مساحة المصنع"], "answer": 1, "section": "ch1"}, {"id": 64, "chapter": 1, "q": "يتعدى الفعل «حضر» بنفسه دون حرف جر إذا كان بمعنى:", "options": ["أتى إلى مكان", "شهد اجتماعًا أو مناسبة", "سافر بعيدًا", "عاد من رحلة"], "answer": 1, "section": "ch1"}, {"id": 65, "chapter": 1, "q": "إذا كان الإصرار موجّهًا إلى شخص آخر ليفعل شيئًا فالصياغة الأدق هي:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ في الغداء"], "answer": 1, "section": "ch1"}, {"id": 66, "chapter": 1, "q": "«الآتي» أعمّ دلالة من «التالي» لأنها تعني:", "options": ["ما يعقب بلا فاصل", "القادم أو ما سيأتي مطلقًا", "السابق في الترتيب", "المحذوف من النص"], "answer": 1, "section": "ch1"}, {"id": 67, "chapter": 1, "q": "الصياغة الصحيحة للتوكيد المعنوي هي:", "options": ["رأيتُ نفسَ المشهد", "رأيتُ المشهدَ نفسه", "في نفس الوقت", "ذات الشيء"], "answer": 1, "section": "ch1"}, {"id": 68, "chapter": 1, "q": "«المذكور آنفًا» تُستعمل للإحالة إلى:", "options": ["أعلى الصفحة حسيًا", "ما سبق ذكره في الكلام", "هامش الكتاب", "الغلاف الخلفي"], "answer": 1, "section": "ch1"}, {"id": 69, "chapter": 1, "q": "«المذكور أعلاه» تُستعمل للإحالة إلى:", "options": ["حديث شفهي سابق", "موضع أعلى فعلي في الصفحة أو المستند", "مقدمة البحث", "الخاتمة"], "answer": 1, "section": "ch1"}, {"id": 70, "chapter": 1, "q": "الأسلوب الأفصح في السؤال هو:", "options": ["ما هو اسمك؟", "ما اسمك؟", "ما هو عنوان المنزل؟", "ما هو رأيك؟"], "answer": 1, "section": "ch1"}, {"id": 71, "chapter": 1, "q": "المصدر «استنادًا» يتبع فعله في التعدية، فنقول:", "options": ["استنادًا على", "استنادًا إلى", "استنادًا في", "استنادًا من"], "answer": 1, "section": "ch1"}, {"id": 72, "chapter": 1, "q": "اللفظ الأدق لعملية الرصد والمراقبة الميدانية هو:", "options": ["الملحوظة", "الملاحظة", "التعليق", "الاعتراض"], "answer": 1, "section": "ch1"}, {"id": 73, "chapter": 1, "q": "يُحذف ياء الاسم المنقوص لفظًا وكتابة إذا كان:", "options": ["معرفة بأل", "نكرة مرفوعًا أو مجرورًا", "مضافًا", "منصوبًا"], "answer": 1, "section": "ch1"}, {"id": 74, "chapter": 1, "q": "الصواب في إثبات ياء المنقوص هو:", "options": ["حضر قاضي", "كرّمت المؤتمراتُ محاميًا بارزًا", "مررتُ بمحامي مختص", "أشاد بداعي الإصلاح"], "answer": 1, "section": "ch1"}, {"id": 75, "chapter": 1, "q": "الخطأ الشائع في كلمة «غير» هو:", "options": ["إضافتها إلى نكرة", "إدخال (ال) التعريف عليها", "تنوينها", "تأخيرها"], "answer": 1, "section": "ch1"}, {"id": 76, "chapter": 1, "q": "«الموظف مخوَّل بالتوقيع» تعني:", "options": ["مُنح صلاحية التوقيع", "فوّض غيره بالتوقيع", "ألغى التوقيع", "راجع التوقيع"], "answer": 0, "section": "ch1"}, {"id": 77, "chapter": 1, "q": "«الوثيقة مصدَّقة من الوزارة» تُعد:", "options": ["اسم فاعل", "اسم مفعول", "مصدرًا ميميًا", "صيغة مبالغة"], "answer": 1, "section": "ch1"}, {"id": 78, "chapter": 1, "q": "«بحث عن دليل» تفيد:", "options": ["الدراسة المعمقة لمجال", "السعي للعثور على شيء مفقود أو مطلوب", "تأليف كتاب", "مناقشة رسالة"], "answer": 1, "section": "ch1"}, {"id": 79, "chapter": 1, "q": "«بحث في قضايا النقد الأدبي» تفيد:", "options": ["العثور على مفتاح", "الدراسة والفحص والتعمق في موضوع", "السؤال عن السعر", "الحفظ عن ظهر قلب"], "answer": 1, "section": "ch1"}, {"id": 80, "chapter": 1, "q": "الأفضل في الأسلوب الفصيح عند نفي المصاحبة هو:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون الباء"], "answer": 1, "section": "ch1"}, {"id": 81, "chapter": 1, "q": "«وَفَيَات» (بتخفيف الياء) هي جمع:", "options": ["وفيّة", "وفاة", "وافٍ", "وفاء"], "answer": 1, "section": "ch1"}, {"id": 82, "chapter": 1, "q": "«وَفِيّات» (بتشديد الياء) تعني:", "options": ["حالات الموت", "المخلصات", "المقابر", "الوصايا"], "answer": 1, "section": "ch1"}, {"id": 83, "chapter": 1, "q": "الصواب في إعراب ما بعد اسم الفاعل «الآتي» هو:", "options": ["الآتي أسمائهم", "الآتي أسماؤهم", "الآتي أسماءهم", "الآتي أسماؤهنّ"], "answer": 1, "section": "ch1"}, {"id": 84, "chapter": 1, "q": "الصواب في إعراب ما بعد اسم المفعول «المدرجة» هو:", "options": ["المدرجة أسمائهم", "المدرجة أسمائهم", "المدرجة أسماءهم", "المدرجة أسماؤهنّ"], "answer": 1, "section": "ch1"}, {"id": 85, "chapter": 1, "q": "الأفصح عند ذكر الطرف الآخر في اللقاء هو:", "options": ["التقى مع الوزير", "التقى بالوزير", "التقى على الوزير", "التقى من الوزير"], "answer": 1, "section": "ch1"}, {"id": 86, "chapter": 1, "q": "«عاهد صديقه على الوفاء» تعني:", "options": ["رعاه باستمرار", "أعطاه عهدًا أو ميثاقًا أو وعدًا", "تكفل بمصروفه", "سقى أشجاره"], "answer": 1, "section": "ch1"}, {"id": 87, "chapter": 1, "q": "«تعهّد الحديقة بالرعاية» تعني:", "options": ["حلف يمينًا", "رعاها وداوم على متابعتها", "باعها", "أهملها"], "answer": 1, "section": "ch1"}, {"id": 88, "chapter": 1, "q": "«العادي» يدل على:", "options": ["التكرار حتى يصير عادة", "عدم التميز أو عدم الخروج عن المألوف", "النُدرة الشديدة", "الرفعة"], "answer": 1, "section": "ch1"}, {"id": 89, "chapter": 1, "q": "«الاعتيادي» يدل على:", "options": ["الحدث الفريد", "ما تكرر وقوعه حتى صار مألوفًا", "الخلل المفاجئ", "الكارثة"], "answer": 1, "section": "ch1"}, {"id": 90, "chapter": 1, "q": "الوصف الأدق للفيلم أو الكتاب الذي يثير الاهتمام هو:", "options": ["شائق", "شيّق", "مشتاق", "شاق"], "answer": 1, "section": "ch1"}, {"id": 91, "chapter": 1, "q": "الوصف الأدق للذكريات التي تبعث الحنين هو:", "options": ["شيّق", "شائق", "مُشيّق", "شائقٌ به"], "answer": 1, "section": "ch1"}, {"id": 92, "chapter": 1, "q": "تصبح عبارة «من قِبَل» حشوًا عندما:", "options": ["تبرز الجهة المنفذة", "لا تضيف فائدة ويمكن الاستغناء عنها بصياغة مباشرة", "توضح صاحب القرار", "ترفع اللبس"], "answer": 1, "section": "ch1"}, {"id": 93, "chapter": 1, "q": "تُستعمل «بلى» للإجابة عن السؤال:", "options": ["المثبت", "المنفي لإبطال النفي وإثبات الفعل", "التعجبي", "التقريري"], "answer": 1, "section": "ch1"}, {"id": 94, "chapter": 1, "q": "«لا» تُستعمل لـ:", "options": ["إبطال النفي", "نفي مضمون السؤال المثبت", "الزجر والردع فقط", "تأكيد الإثبات"], "answer": 1, "section": "ch1"}, {"id": 95, "chapter": 1, "q": "«كلا» في أصلها:", "options": ["أداة نفي مجردة", "حرف ردع وزجر ورد على كلام سابق", "حرف جر", "أداة استفهام"], "answer": 1, "section": "ch1"}, {"id": 96, "chapter": 1, "q": "عند دخول حرف الجر على «ما» الاستفهامية:", "options": ["تُثبت ألفها", "تُحذف ألفها ويُوصل الحرف بها", "تُقلب ياءً", "تُحذف معًا"], "answer": 1, "section": "ch1"}, {"id": 97, "chapter": 1, "q": "الصواب في الاستفهام عن السبب هو:", "options": ["لما تأخرت؟", "لِمَ تأخرت؟", "على ما تعتمد؟", "إلى ما ترمي؟"], "answer": 1, "section": "ch1"}, {"id": 98, "chapter": 1, "q": "الأسلوب الأفصح عند الإخبار عن الوظيفة هو:", "options": ["أعمل كمدير القسم", "أعمل مديرًا للقسم", "عُيّن كرئيس اللجنة", "عمل كطبيب"], "answer": 1, "section": "ch1"}, {"id": 99, "chapter": 1, "q": "للتعبير عن العقد الزمني (مدة عشر سنوات) نقول:", "options": ["العشرينات", "العشرينيات", "الثلاثينات", "الخمسينات"], "answer": 1, "section": "ch1"}, {"id": 100, "chapter": 1, "q": "«قابله وجهًا لوجه» لا تُعد حشوًا إذا:", "options": ["كان السياق واضحًا", "أزالت لبسًا أو ميزت اللقاء المباشر عن البُعد", "لم تضف معنى", "كررت الفاعل"], "answer": 1, "section": "ch1"}, {"id": 101, "chapter": 1, "q": "«سنون» تُستعمل في حالة:", "options": ["النصب فقط", "الرفع", "الجر فقط", "الجزم"], "answer": 1, "section": "ch1"}, {"id": 102, "chapter": 1, "q": "«سنين» تُستعمل في حالتي:", "options": ["الرفع والنصب", "النصب والجر", "الرفع والجر", "الرفع والجزم"], "answer": 1, "section": "ch1"}, {"id": 103, "chapter": 1, "q": "الأفصح في تعدية الفعل «أخطأ» عند بيان الأمر الواقع فيه هو:", "options": ["أخطأ بالباء", "أخطأ في", "أخطأ من", "أخطأ على"], "answer": 1, "section": "ch1"}, {"id": 104, "chapter": 1, "q": "يتعدى الفعل «حاز» إلى مفعوله:", "options": ["بحرف الجر «على» وجوبًا", "مباشرة دون حرف جر", "بـ «في»", "بـ «عن»"], "answer": 1, "section": "ch1"}, {"id": 105, "chapter": 1, "q": "الصياغة الصحيحة في الاختبار المرفق هي:", "options": ["تحدثوا إلى بعضهم البعض", "تناقشوا مع بعضهم البعض", "تناقش بعضهم مع بعض", "تقاعس في تنفيذ التعليمات"], "answer": 2, "section": "ch1"}, {"id": 106, "chapter": 1, "q": "تكملة «تقاعس ......... تنفيذ التعليمات» هي:", "options": ["عن", "في", "الباء", "إلى"], "answer": 0, "section": "ch1"}, {"id": 107, "chapter": 1, "q": "الجملة الصحيحة من أمثلة الاختبار المرفق هي:", "options": ["ألقى المحاضر بضع أسئلة", "ألقى المحاضر بضعة ندوات", "سافرت بضع ليالٍ", "حضر إلى الاجتماع"], "answer": 1, "section": "ch1"}, {"id": 108, "chapter": 1, "q": "«لا أشكّ به» تُقال عند:", "options": ["الشك في صحة الخبر", "الارتياب في شخص بعينه", "مراجعة التقرير", "قراءة الفرضية"], "answer": 1, "section": "ch1"}, {"id": 109, "chapter": 1, "q": "«لا أشكّ في إخلاصه» تتعلق بـ:", "options": ["ذات الشخص", "صفة الإخلاص أو الأمر", "إدانة المتهم", "توثيق العقد"], "answer": 1, "section": "ch1"}, {"id": 110, "chapter": 1, "q": "الصواب في «أصدر المسؤولون القرار» مقارنة بـ «تم إصدار القرار من قِبل المسؤولين» هو:", "options": ["إطالة الجملة", "الإيجاز والصياغة المباشرة", "زيادة حرف الجر", "قلب المفعول"], "answer": 1, "section": "ch1"}, {"id": 111, "chapter": 1, "q": "«أصرّ الرجل على تناول الغداء رغم مرضه» تدل على:", "options": ["إصرار على شخص آخر", "إصرار الفاعل نفسه على القيام بالفعل", "نفي الفعل", "التردد"], "answer": 1, "section": "ch1"}, {"id": 112, "chapter": 1, "q": "«وصل إلى نهاية الطريق» الأنسب فيها «وصل» لأنها:", "options": ["ثمرة اجتهاد علمي", "مجرد بلوغ مكان أو غاية مادية", "فرضية بحثية", "استنتاج نظري"], "answer": 1, "section": "ch1"}, {"id": 113, "chapter": 1, "q": "«سافر دون حقيبته» تعني:", "options": ["بأغلى حقيبة", "من غير حقيبته", "قبل حقيبته", "مع حقيبته"], "answer": 1, "section": "ch1"}, {"id": 114, "chapter": 1, "q": "«الآتي أسماؤهم» تُعد «أسماء» فيها:", "options": ["مفعولًا به", "فاعلًا لاسم الفاعل", "مضافًا إليه", "تمييزًا"], "answer": 1, "section": "ch1"}, {"id": 115, "chapter": 1, "q": "«المدرجة أسماؤهم» تُعد «أسماء» فيها:", "options": ["نائب فاعل لاسم المفعول", "خبرًا", "حالًا", "بدلاً"], "answer": 0, "section": "ch1"}, {"id": 116, "chapter": 1, "q": "«تولّى قيادة الفريق» أقرب في معناه إلى:", "options": ["زعم", "تزعّم", "استأسر", "تقاعس"], "answer": 1, "section": "ch1"}, {"id": 117, "chapter": 1, "q": "«اقتنع بالرأي» تشبه «وثق بالشخص» في:", "options": ["التعدية بـ «في»", "التعدية بالباء", "الحذف", "التثنية"], "answer": 1, "section": "ch1"}, {"id": 118, "chapter": 1, "q": "«عقد موثَّق» تُستعمل مع:", "options": ["الشائعات", "العقود والوثائق الرسمية", "الأحلام", "النكات"], "answer": 1, "section": "ch1"}, {"id": 119, "chapter": 1, "q": "«نعم» عند الإجابة عن السؤال المنفي:", "options": ["تبطل النفي", "تقرّ النفي", "تثبت الفعل", "تمنع الجواب"], "answer": 1, "section": "ch1"}, {"id": 120, "chapter": 1, "q": "«الغير مقبول» خطأ شائع لأن الصواب:", "options": ["غير المقبول", "اللامقبول", "غيرُ المقبولُ", "غيرًا المقبول"], "answer": 0, "section": "ch1"}, {"id": 121, "chapter": 2, "q": "«عُظمى» مؤنث «أعظم» وتُبرز:", "options": ["الحجم فقط", "المنزلة والرفعة وشدة الأثر", "العدد الإحصائي", "القرب المكاني"], "answer": 1, "section": "ch2"}, {"id": 122, "chapter": 2, "q": "«كُبرى» مؤنث «أكبر» وتُناسب:", "options": ["المقارنة في الحجم أو القدر أو المرتبة", "الخشية الدينية", "التضرع", "البخل"], "answer": 0, "section": "ch2"}, {"id": 123, "chapter": 2, "q": "تثنية «عُظمى» في حالة الرفع هي:", "options": ["عظمتان", "عُظميان", "عظيمتان", "عظمات"], "answer": 1, "section": "ch2"}, {"id": 124, "chapter": 2, "q": "«تتوفر» تُستعمل عند الحديث عن:", "options": ["اجتماع الشروط", "وجود الشيء وإتاحته", "اكتمال الصفات", "التوازن البيئي"], "answer": 1, "section": "ch2"}, {"id": 125, "chapter": 2, "q": "«تتوافر» تُستعمل عند الحديث عن:", "options": ["وجود مبنى", "اجتماع عناصر أو شروط واكتمالها", "طول المسافة", "سرعة الضوء"], "answer": 1, "section": "ch2"}, {"id": 126, "chapter": 2, "q": "«أتمّ عامه الخمسين» أدق من «أكمل» لأن العمر:", "options": ["يُضاف إليه جزء", "يُستوفى ويبلغ غايته", "ينقص دائمًا", "يُقاس بالوزن"], "answer": 1, "section": "ch2"}, {"id": 127, "chapter": 2, "q": "«أكمل المبلغ المطلوب» أدق من «أتمّ» لأنها تفيد:", "options": ["انتهاء الزمن", "سد النقص وإضافة الباقي", "إلغاء الدين", "تأجيل السداد"], "answer": 1, "section": "ch2"}, {"id": 128, "chapter": 2, "q": "أعلى درجات الإصغاء التي تجمع الصمت وحسن الاستماع وكمال الانتباه هي:", "options": ["السماع", "الإنصات", "اللمح", "الظن"], "answer": 1, "section": "ch2"}, {"id": 129, "chapter": 2, "q": "«مستديم» اسم فاعل يدل على:", "options": ["ما يُدار بسياسات خارجية", "الدوام والاستمرار في ذاته", "المؤقت العابر", "المتقطع"], "answer": 1, "section": "ch2"}, {"id": 130, "chapter": 2, "q": "«مستدام» اسم مفعول يُناسب:", "options": ["التنمية والموارد التي تُدار لحفظ استمرارها", "الرعد", "النسيان", "الصدى"], "answer": 0, "section": "ch2"}, {"id": 131, "chapter": 2, "q": "«مدين» يرتبط بـ:", "options": ["إدانة قضائية", "المال والديون", "المخالفة المرورية", "التهمة السياسية"], "answer": 1, "section": "ch2"}, {"id": 132, "chapter": 2, "q": "«الكفاءة» تجمع بين:", "options": ["الحظ والمال", "المعرفة والقدرة والمهارة مع تحقيق النتائج", "السرعة فقط", "الجرأة"], "answer": 1, "section": "ch2"}, {"id": 133, "chapter": 2, "q": "«المعضلة» هي:", "options": ["موقف مفاجئ عابر", "مشكلة شديدة التعقيد يصعب حلها", "أمنية بعيدة", "عادة يومية"], "answer": 1, "section": "ch2"}, {"id": 134, "chapter": 2, "q": "«الطموح» يقترن بـ:", "options": ["التمني المجرد", "السعي والعمل الجاد لتحقيق هدف مرتفع", "التردد", "الاستسلام"], "answer": 1, "section": "ch2"}, {"id": 135, "chapter": 2, "q": "«التربية» أعم من التعليم والتعلم لأنها تركز على:", "options": ["نقل معلومة واحدة", "بناء الشخصية وتنمية القيم والسلوك", "حفظ المصطلحات", "الاختبارات"], "answer": 1, "section": "ch2"}, {"id": 136, "chapter": 2, "q": "«الابتكار» يتمثل في:", "options": ["اكتشاف كوكب موجود", "تطوير أفكار أو أساليب وتقديم حلول جديدة", "تقليد قديم", "نقل حرفي"], "answer": 1, "section": "ch2"}, {"id": 137, "chapter": 2, "q": "«الإصلاح» يركز على:", "options": ["التغيير المحايد", "معالجة الخلل وإزالة أسبابه", "الترفيه", "التوسع الجغرافي"], "answer": 1, "section": "ch2"}, {"id": 138, "chapter": 2, "q": "«الغاية» مقارنة بالهدف هي:", "options": ["أدق رقميًا", "أعم وأبعد مدى", "أقصر زمنًا", "أقل قيمة"], "answer": 1, "section": "ch2"}, {"id": 139, "chapter": 2, "q": "«اليقين» هو:", "options": ["تساوي الاحتمالين", "علم ثابت جازم لا يحتمل الشك", "قناعة قابلة للخطأ", "ترجيح ضعيف"], "answer": 1, "section": "ch2"}, {"id": 140, "chapter": 2, "q": "«اللمح» هو:", "options": ["تأمل طويل", "رؤية سريعة خاطفة دون إطالة", "فحص وثائق", "متابعة مباراة كاملة"], "answer": 1, "section": "ch2"}, {"id": 141, "chapter": 1, "q": "إضافة (مخالفة المصاحبات اللفظية - ص9): أي التركيبات التالية يمثل مخالفة للمصاحبات اللفظية؟", "options": ["اتخذ قرارًا", "أخذ قرارًا", "أولى اهتمامًا", "حقق نجاحًا"], "answer": 1, "section": "additions"}, {"id": 142, "chapter": 1, "q": "إضافة (يواجه ويقابل - ص37): الصياغة الأدق عند الحديث عن الصعوبات والأزمات هي:", "options": ["يقابل التحديات", "يواجه التحديات", "يزور التحديات", "يستقبل التحديات"], "answer": 1, "section": "additions"}, {"id": 143, "chapter": 1, "q": "إضافة (نفس الشيء - ص48): الصواب في استعمال التوكيد المعنوي هو:", "options": ["رأيتُ نفسَ الشيءِ", "رأيتُ الشيءَ نفسه", "في نفس الوقتِ", "ذات القرارِ"], "answer": 1, "section": "additions"}, {"id": 144, "chapter": 1, "q": "إضافة (حاز على - ص75): يتعدى الفعل «حاز» في الفصيح إلى مفعوله:", "options": ["بـ «على» وجوبًا", "مباشرة دون «على»", "بـ «إلى»", "بـ «في»"], "answer": 1, "section": "additions"}, {"id": 145, "chapter": 2, "q": "إضافة (المشكلة والمعضلة - ص91): العلاقة بين المشكلة والمعضلة أن:", "options": ["كل مشكلة معضلة", "كل معضلة مشكلة شديدة التعقيد", "المعضلة أقل صعوبة", "لا فرق بينهما"], "answer": 1, "section": "additions"}, {"id": 146, "chapter": 1, "q": "إضافة (أصرّ على): الصياغة الأدق إذا كان الإصرار موجّهًا إلى شخص آخر هي:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ عن الغداء"], "answer": 1, "section": "additions"}, {"id": 147, "chapter": 1, "q": "إضافة (دون وبدون): الأفضل في الأسلوب الفصيح عند إرادة «من غير» هو:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون أن"], "answer": 1, "section": "additions"}, {"id": 148, "chapter": 1, "q": "إضافة (حضر إلى): نقول «حضر الاجتماع» دون حرف جر إذا كان المقصود:", "options": ["القدوم إلى مكان", "شهود الاجتماع أو المناسبة", "السفر إلى الخارج", "العودة من السفر"], "answer": 1, "section": "additions"}, {"id": 149, "chapter": 1, "q": "إضافة (الاسم المنقوص): الصواب عند تنكير الاسم المنقوص في حالة الرفع أو الجر هو:", "options": ["حضر قاضي", "حضر قاضٍ", "التقى بمحامي", "أشاد بداعي"], "answer": 1, "section": "additions"}, {"id": 150, "chapter": 1, "section": "pack50", "q": "[1/50] ما الصياغة الأفصح في الاستعمال اللغوي؟", "options": ["أخذ قرارًا", "اتخذ قرارًا", "التقط قرارًا", "حاز قرارًا"], "answer": 1}, {"id": 151, "chapter": 1, "section": "pack50", "q": "[2/50] أي العبارات التالية تمثل مخالفة للمصاحبات اللفظية؟", "options": ["حقق نجاحًا", "أولى اهتمامًا", "صنع نجاحًا باهرًا", "ألقى كلمة"], "answer": 2}, {"id": 152, "chapter": 1, "section": "pack50", "q": "[3/50] الصواب في الحديث عن التحديات والأزمات:", "options": ["يقابل التحديات", "يواجه التحديات", "يزور التحديات", "يستقبل التحديات"], "answer": 1}, {"id": 153, "chapter": 1, "section": "pack50", "q": "[4/50] الصواب في التوكيد المعنوي للشيء:", "options": ["رأيتُ نفسَ الشيءِ", "رأيتُ الشيءَ نفسه", "في نفس الوقتِ", "ذات الأمرِ"], "answer": 1}, {"id": 154, "chapter": 1, "section": "pack50", "q": "[5/50] يتعدى الفعل «حاز» في الفصيح:", "options": ["بـ «على» وجوبًا", "مباشرة دون «على»", "بـ «إلى»", "بـ «في»"], "answer": 1}, {"id": 155, "chapter": 2, "section": "pack50", "q": "[6/50] العلاقة بين المشكلة والمعضلة:", "options": ["كل مشكلة معضلة", "كل معضلة مشكلة شديدة التعقيد", "المعضلة أبسط من المشكلة", "لا فرق بينهما"], "answer": 1}, {"id": 156, "chapter": 1, "section": "pack50", "q": "[7/50] الصياغة الأدق إذا وُجّه الإصرار إلى شخص آخر:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ عن الغداء"], "answer": 1}, {"id": 157, "chapter": 1, "section": "pack50", "q": "[8/50] الأفضل في الأسلوب الفصيح عند إرادة «من غير»:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون أن"], "answer": 1}, {"id": 158, "chapter": 1, "section": "pack50", "q": "[9/50] نقول «حضر الاجتماع» دون حرف جر إذا قصدنا:", "options": ["القدوم إلى مكان", "شهود الاجتماع أو المناسبة", "السفر للخارج", "العودة"], "answer": 1}, {"id": 159, "chapter": 1, "section": "pack50", "q": "[10/50] الصواب في تنكير الاسم المنقوص في حالة الرفع أو الجر:", "options": ["حضر قاضي", "حضر قاضٍ", "التقى بمحامي", "أشاد بداعي"], "answer": 1}, {"id": 160, "chapter": 1, "section": "pack50", "q": "[11/50] ما الصياغة الأفصح في الاستعمال اللغوي؟", "options": ["أخذ قرارًا", "اتخذ قرارًا", "التقط قرارًا", "حاز قرارًا"], "answer": 1}, {"id": 161, "chapter": 1, "section": "pack50", "q": "[12/50] أي العبارات التالية تمثل مخالفة للمصاحبات اللفظية؟", "options": ["حقق نجاحًا", "أولى اهتمامًا", "صنع نجاحًا باهرًا", "ألقى كلمة"], "answer": 2}, {"id": 162, "chapter": 1, "section": "pack50", "q": "[13/50] الصواب في الحديث عن التحديات والأزمات:", "options": ["يقابل التحديات", "يواجه التحديات", "يزور التحديات", "يستقبل التحديات"], "answer": 1}, {"id": 163, "chapter": 1, "section": "pack50", "q": "[14/50] الصواب في التوكيد المعنوي للشيء:", "options": ["رأيتُ نفسَ الشيءِ", "رأيتُ الشيءَ نفسه", "في نفس الوقتِ", "ذات الأمرِ"], "answer": 1}, {"id": 164, "chapter": 1, "section": "pack50", "q": "[15/50] يتعدى الفعل «حاز» في الفصيح:", "options": ["بـ «على» وجوبًا", "مباشرة دون «على»", "بـ «إلى»", "بـ «في»"], "answer": 1}, {"id": 165, "chapter": 2, "section": "pack50", "q": "[16/50] العلاقة بين المشكلة والمعضلة:", "options": ["كل مشكلة معضلة", "كل معضلة مشكلة شديدة التعقيد", "المعضلة أبسط من المشكلة", "لا فرق بينهما"], "answer": 1}, {"id": 166, "chapter": 1, "section": "pack50", "q": "[17/50] الصياغة الأدق إذا وُجّه الإصرار إلى شخص آخر:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ عن الغداء"], "answer": 1}, {"id": 167, "chapter": 1, "section": "pack50", "q": "[18/50] الأفضل في الأسلوب الفصيح عند إرادة «من غير»:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون أن"], "answer": 1}, {"id": 168, "chapter": 1, "section": "pack50", "q": "[19/50] نقول «حضر الاجتماع» دون حرف جر إذا قصدنا:", "options": ["القدوم إلى مكان", "شهود الاجتماع أو المناسبة", "السفر للخارج", "العودة"], "answer": 1}, {"id": 169, "chapter": 1, "section": "pack50", "q": "[20/50] الصواب في تنكير الاسم المنقوص في حالة الرفع أو الجر:", "options": ["حضر قاضي", "حضر قاضٍ", "التقى بمحامي", "أشاد بداعي"], "answer": 1}, {"id": 170, "chapter": 1, "section": "pack50", "q": "[21/50] ما الصياغة الأفصح في الاستعمال اللغوي؟", "options": ["أخذ قرارًا", "اتخذ قرارًا", "التقط قرارًا", "حاز قرارًا"], "answer": 1}, {"id": 171, "chapter": 1, "section": "pack50", "q": "[22/50] أي العبارات التالية تمثل مخالفة للمصاحبات اللفظية؟", "options": ["حقق نجاحًا", "أولى اهتمامًا", "صنع نجاحًا باهرًا", "ألقى كلمة"], "answer": 2}, {"id": 172, "chapter": 1, "section": "pack50", "q": "[23/50] الصواب في الحديث عن التحديات والأزمات:", "options": ["يقابل التحديات", "يواجه التحديات", "يزور التحديات", "يستقبل التحديات"], "answer": 1}, {"id": 173, "chapter": 1, "section": "pack50", "q": "[24/50] الصواب في التوكيد المعنوي للشيء:", "options": ["رأيتُ نفسَ الشيءِ", "رأيتُ الشيءَ نفسه", "في نفس الوقتِ", "ذات الأمرِ"], "answer": 1}, {"id": 174, "chapter": 1, "section": "pack50", "q": "[25/50] يتعدى الفعل «حاز» في الفصيح:", "options": ["بـ «على» وجوبًا", "مباشرة دون «على»", "بـ «إلى»", "بـ «في»"], "answer": 1}, {"id": 175, "chapter": 2, "section": "pack50", "q": "[26/50] العلاقة بين المشكلة والمعضلة:", "options": ["كل مشكلة معضلة", "كل معضلة مشكلة شديدة التعقيد", "المعضلة أبسط من المشكلة", "لا فرق بينهما"], "answer": 1}, {"id": 176, "chapter": 1, "section": "pack50", "q": "[27/50] الصياغة الأدق إذا وُجّه الإصرار إلى شخص آخر:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ عن الغداء"], "answer": 1}, {"id": 177, "chapter": 1, "section": "pack50", "q": "[28/50] الأفضل في الأسلوب الفصيح عند إرادة «من غير»:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون أن"], "answer": 1}, {"id": 178, "chapter": 1, "section": "pack50", "q": "[29/50] نقول «حضر الاجتماع» دون حرف جر إذا قصدنا:", "options": ["القدوم إلى مكان", "شهود الاجتماع أو المناسبة", "السفر للخارج", "العودة"], "answer": 1}, {"id": 179, "chapter": 1, "section": "pack50", "q": "[30/50] الصواب في تنكير الاسم المنقوص في حالة الرفع أو الجر:", "options": ["حضر قاضي", "حضر قاضٍ", "التقى بمحامي", "أشاد بداعي"], "answer": 1}, {"id": 180, "chapter": 1, "section": "pack50", "q": "[31/50] ما الصياغة الأفصح في الاستعمال اللغوي؟", "options": ["أخذ قرارًا", "اتخذ قرارًا", "التقط قرارًا", "حاز قرارًا"], "answer": 1}, {"id": 181, "chapter": 1, "section": "pack50", "q": "[32/50] أي العبارات التالية تمثل مخالفة للمصاحبات اللفظية؟", "options": ["حقق نجاحًا", "أولى اهتمامًا", "صنع نجاحًا باهرًا", "ألقى كلمة"], "answer": 2}, {"id": 182, "chapter": 1, "section": "pack50", "q": "[33/50] الصواب في الحديث عن التحديات والأزمات:", "options": ["يقابل التحديات", "يواجه التحديات", "يزور التحديات", "يستقبل التحديات"], "answer": 1}, {"id": 183, "chapter": 1, "section": "pack50", "q": "[34/50] الصواب في التوكيد المعنوي للشيء:", "options": ["رأيتُ نفسَ الشيءِ", "رأيتُ الشيءَ نفسه", "في نفس الوقتِ", "ذات الأمرِ"], "answer": 1}, {"id": 184, "chapter": 1, "section": "pack50", "q": "[35/50] يتعدى الفعل «حاز» في الفصيح:", "options": ["بـ «على» وجوبًا", "مباشرة دون «على»", "بـ «إلى»", "بـ «في»"], "answer": 1}, {"id": 185, "chapter": 2, "section": "pack50", "q": "[36/50] العلاقة بين المشكلة والمعضلة:", "options": ["كل مشكلة معضلة", "كل معضلة مشكلة شديدة التعقيد", "المعضلة أبسط من المشكلة", "لا فرق بينهما"], "answer": 1}, {"id": 186, "chapter": 1, "section": "pack50", "q": "[37/50] الصياغة الأدق إذا وُجّه الإصرار إلى شخص آخر:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ عن الغداء"], "answer": 1}, {"id": 187, "chapter": 1, "section": "pack50", "q": "[38/50] الأفضل في الأسلوب الفصيح عند إرادة «من غير»:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون أن"], "answer": 1}, {"id": 188, "chapter": 1, "section": "pack50", "q": "[39/50] نقول «حضر الاجتماع» دون حرف جر إذا قصدنا:", "options": ["القدوم إلى مكان", "شهود الاجتماع أو المناسبة", "السفر للخارج", "العودة"], "answer": 1}, {"id": 189, "chapter": 1, "section": "pack50", "q": "[40/50] الصواب في تنكير الاسم المنقوص في حالة الرفع أو الجر:", "options": ["حضر قاضي", "حضر قاضٍ", "التقى بمحامي", "أشاد بداعي"], "answer": 1}, {"id": 190, "chapter": 1, "section": "pack50", "q": "[41/50] ما الصياغة الأفصح في الاستعمال اللغوي؟", "options": ["أخذ قرارًا", "اتخذ قرارًا", "التقط قرارًا", "حاز قرارًا"], "answer": 1}, {"id": 191, "chapter": 1, "section": "pack50", "q": "[42/50] أي العبارات التالية تمثل مخالفة للمصاحبات اللفظية؟", "options": ["حقق نجاحًا", "أولى اهتمامًا", "صنع نجاحًا باهرًا", "ألقى كلمة"], "answer": 2}, {"id": 192, "chapter": 1, "section": "pack50", "q": "[43/50] الصواب في الحديث عن التحديات والأزمات:", "options": ["يقابل التحديات", "يواجه التحديات", "يزور التحديات", "يستقبل التحديات"], "answer": 1}, {"id": 193, "chapter": 1, "section": "pack50", "q": "[44/50] الصواب في التوكيد المعنوي للشيء:", "options": ["رأيتُ نفسَ الشيءِ", "رأيتُ الشيءَ نفسه", "في نفس الوقتِ", "ذات الأمرِ"], "answer": 1}, {"id": 194, "chapter": 1, "section": "pack50", "q": "[45/50] يتعدى الفعل «حاز» في الفصيح:", "options": ["بـ «على» وجوبًا", "مباشرة دون «على»", "بـ «إلى»", "بـ «في»"], "answer": 1}, {"id": 195, "chapter": 2, "section": "pack50", "q": "[46/50] العلاقة بين المشكلة والمعضلة:", "options": ["كل مشكلة معضلة", "كل معضلة مشكلة شديدة التعقيد", "المعضلة أبسط من المشكلة", "لا فرق بينهما"], "answer": 1}, {"id": 196, "chapter": 1, "section": "pack50", "q": "[47/50] الصياغة الأدق إذا وُجّه الإصرار إلى شخص آخر:", "options": ["أصرّ على تناول ضيفه الغداء", "أصرّ الرجل على ضيفه أن يتناول الغداء", "أصرّ إلى ضيفه", "أصرّ عن الغداء"], "answer": 1}, {"id": 197, "chapter": 1, "section": "pack50", "q": "[48/50] الأفضل في الأسلوب الفصيح عند إرادة «من غير»:", "options": ["بدون تأخير", "دون تأخير", "بغير دون", "من دون أن"], "answer": 1}, {"id": 198, "chapter": 1, "section": "pack50", "q": "[49/50] نقول «حضر الاجتماع» دون حرف جر إذا قصدنا:", "options": ["القدوم إلى مكان", "شهود الاجتماع أو المناسبة", "السفر للخارج", "العودة"], "answer": 1}, {"id": 199, "chapter": 1, "section": "pack50", "q": "[50/50] الصواب في تنكير الاسم المنقوص في حالة الرفع أو الجر:", "options": ["حضر قاضي", "حضر قاضٍ", "التقى بمحامي", "أشاد بداعي"], "answer": 1}];
+    const SUMMARY_DATA = {"ch1": {"title": "ملخص الفصل الأول (من ص 5 إلى 76) — الأخطاء اللغوية والأسلوبية", "items": [{"h": "مخالفة المصاحبات اللفظية (ص 9)", "p": "اختيار فعل أو صفة لا يلائم الاستعمال العربي المألوف؛ مثل: «اتخذ قرارًا» بدل «أخذ قرارًا» (لأن «أخذ» للتناول والحيازة)، و«حقق نجاحًا» بدل «صنع نجاحًا»، و«أحدث فرقًا» بدل «صنع فرقًا»، و«ألقى كلمة» في المؤتمرات، و«أولى الموضوع عنايةً»."}, {"h": "الأسف والتعاون والحشو اللفظي (ص 5–18)", "p": "نقول «آسف على التأخير» عند التعبير عن الأسف لوقوع خطأ أو خسارة، و«آسف لـ» عند الاعتذار لشخص. وفي المشاركة يُفضّل «تعاونوا» أو «تعاون بعضهم مع بعض» وتجنب حشو «مع بعضهم البعض» و«قد أمسكوا ببعضهم البعض»."}, {"h": "تعدية الأفعال وحروف الجر", "p": "«تقاعس عن»، «وثق بـ» (لا «في»)، «اقتنع بـ»، «التقى بـ» (أفصح من «مع»)، «حاز» يتعدى مباشرة إلى مفعوله دون «على» في الفصيح، و«حضر الاجتماع» دون حرف جر عند إرادة الشهود."}, {"h": "البناء للمجهول و«تم» (ص 19–36)", "p": "الجمع بين «تم» والمصدر (مثل: «تم إجراء التعديلات») شاع في اللغة الإدارية والترجمة ويُعد حشوًا؛ والأفصح البناء للمجهول «أُجريت التعديلات» أو إسناد الفعل لفاعله المباشر."}, {"h": "الاقتباس والتوثيق والاختلاف (ص 25–42)", "p": "«اقتبس من الكتاب» تفيد النقل المباشر من الأصل، و«اقتبس عن الباحث» تفيد النقل بوساطة أو رواية غير مباشرة. «مصادر موثوقة» تعني جديرة بالاعتماد، و«عقد موثَّق» يعني مسجلًا رسميًا. «اختلف على» للتنازع، و«اختلف في» لتباين الآراء، و«اختلف مع» لمخالفة شخص."}, {"h": "المواجهة والاختلاف والاستهلال (ص 37–52)", "p": "«يواجه التحديات» أدق من «يقابل»، و«استهل» لبدء الكلام بتمهيد أدبي بينما «افتتح» للمناسبات والهيئات. في التوكيد المعنوي: «رأيتُ الشيءَ نفسه»، وعند توجيه الإصرار لغيره: «أصرّ الرجل على ضيفه أن يتناول الغداء»."}, {"h": "العدد والمنقوص والظروف (ص 53–76)", "p": "«بضع» للعدد من 3 إلى 9 وتخالف المعدود. الاسم المنقوص النكرة تُحذف ياؤه في الرفع والجر (حضر قاضٍ، مررتُ بمحامٍ) وتُثبت في النصب (محاميًا). «دون» أصفى من «بدون»، و«غير» لا تُعرّف بـ(ال) بل يُعرّف المضاف إليه بعدها. «الآتي أسماؤهم» (فاعل) و«المدرجة أسماؤهم» (نائب فاعل)."}, {"h": "أدوات الجواب والاستفهام والتراكيب (ص 60–76)", "p": "«بلى» لإبطال النفي وإثبات الفعل بعد السؤال المنفي، و«نعم» لتقرير ما بعدها، و«كلا» للردع والزجر. عند دخول حرف الجر على «ما» الاستفهامية تُحذف ألفها (لِمَ). والأفصح «ما اسمك؟» دون «هو»، و«أعمل مديرًا» دون «كـ»، و«سنون» رفعًا و«سنين» نصبًا وجرًا."}]}, "ch2": {"title": "ملخص الفصل الثاني (من ص 77 إلى 106) — الفروق الدلالية والمفاهيم", "items": [{"h": "عُظمى وكُبرى", "p": "«عُظمى» (مؤنث أعظم، وتثنيتها في الرفع «عُظميان») تبرز المنزلة والرفعة وشدة الأثر. «كُبرى» (مؤنث أكبر) تناسب المقارنة في الحجم أو القدر أو المرتبة."}, {"h": "تتوفر وتتوافر", "p": "«تتوفر» تفيد وجود الشيء وإتاحته، أما «تتوافر» فتفيد اجتماع العناصر أو الشروط واكتمالها (مثل: تتوافر فيه شروط القبول)."}, {"h": "أتمّ وأكمل", "p": "«أتمّ» تعني استيفاء المدة أو الغاية وبلوغ تمامها (مثل: أتمّ عامه الخمسين)، و«أكمل» تعني سد النقص وإضافة الباقي (مثل: أكمل المبلغ)."}, {"h": "المشكلة والمعضلة (ص 91)", "p": "كل معضلة مشكلة شديدة التعقيد يصعب حلها، بينما المشكلة أعم وقد تكون يسيرة أو متوسطة الحل."}, {"h": "مستديم ومستدام", "p": "«مستديم» اسم فاعل يدل على الدوام والاستمرار الذاتي، و«مستدام» اسم مفعول يُناسب التنمية والموارد التي تُدار بسياسات تحفظ استمرارها."}, {"h": "الفاعلية والفعالية", "p": "«الفاعلية» تعني قدرة الشيء على إحداث الأثر المطلوب وكفاءته، بينما «الفعالية» تعني النشاط أو الحدث العام أو المؤتمر."}, {"h": "الإشكال والإشكالية", "p": "«الإشكال» موضع غموض أو لبس جزئي، أما «الإشكالية» فقضية عامة مركبة تضم عدة إشكالات متشابكة."}, {"h": "مفاهيم دقيقة (ص 77–106)", "p": "الإنصات أعلى من السماع (يجمع الصمت والانتباه)، التربية أعم من التعليم (بناء الشخصية والقيم)، الغاية أبعد مدى من الهدف، اليقين علم جازم لا يحتمل الشك، واللمح رؤية سريعة خاطفة."}]}};
+    const ESSAY_DATA = {"ch1": [{"title": "1. «أخذ قرارًا» بدل «اتخذ قرارًا»", "model": "الخطأ في مخالفة المصاحبات اللفظية؛ لأن «اتخذ» تدل على التروي والعزم بعد نظر، أما «أخذ» فأصلها التناول والحيازة."}, {"title": "2. «تم إجراء التعديلات» بدل «أُجريت التعديلات»", "model": "الجمع بين «تم» والمصدر حشو إداري متأثر بالترجمة؛ والأفصح الفعل المبني للمجهول أو الفاعل المباشر."}, {"title": "3. «الغير مقبول» بدل «غير المقبول»", "model": "«غير» ملازمة للإضافة ولا تُعرّف بـ(ال)؛ بل يُعرّف المضاف إليه بعدها."}, {"title": "4. «أثق فيك» بدل «أثق بك»", "model": "يتعدى الفعل «وثق» بالباء للدلالة على الاعتماد والاطمئنان، لا بـ«في» التي تفيد الظرفية."}, {"title": "5. «حاز على الجائزة» بدل «حاز الجائزة»", "model": "يتعدى الفعل «حاز» إلى مفعوله مباشرة دون حاجة إلى حرف الجر «على»."}], "ch2": [{"title": "1. «عُظمى» و«كُبرى»", "model": "«عُظمى» تبرز الرفعة والجلالة وشدة الأثر، بينما «كُبرى» تبرز المقارنة في الحجم أو القدر أو المرتبة."}, {"title": "2. «تتوفر» و«تتوافر»", "model": "«تتوفر» تعني الوجود والإتاحة، أما «تتوافر» فتعني اجتماع العناصر أو الشروط واكتمالها."}, {"title": "3. «أتمّ» و«أكمل»", "model": "«أتمّ» تدل على استيفاء المدة أو الغاية، و«أكمل» تدل على سد النقص بإضافة ما بقي."}, {"title": "4. «المشكلة» و«المعضلة»", "model": "المشكلة أمر يحتاج إلى حل وقد يكون بسيطًا، أما المعضلة فمشكلة شديدة التعقيد يصعب حلها."}, {"title": "5. «مستديم» و«مستدام»", "model": "«مستديم» اسم فاعل يدل على الدوام الذاتي، و«مستدام» اسم مفعول يدل على ما يُحفظ استمراره بإجراءات وسياسات."}]};
+    const STORAGE_KEY = 'arabic_exam_dashboard_v14';
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    const labels = { all: 'الأسئلة كلها', ch1: 'الفصل الأول', ch2: 'الفصل الثاني', additions: 'الإضافات', essay: 'السؤال المقالي', pack50: '50 اختياري + مقالي', summaries: 'ملخص الفصلين' };
+
+    let state = {
+      view: 'hub', section: 'all', mode: 'exam', answers: {}, submittedSections: {},
+      seconds: 0, filterWrong: false, search: '', essayTrack: 'ch1',
+      essayAnswers: { ch1: ['', '', '', '', ''], ch2: ['', '', '', '', ''] }, showEssayModel: false,
+      packSeed: 1, shuffleOptions: true, packOrder: [], summaryTab: 'all'
+    };
+
+    try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (saved) state = Object.assign(state, saved); } catch (e) {}
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function sectionQuestions() { return (state.section === 'all' || state.section === 'essay' || state.section === 'summaries') ? QUESTIONS : QUESTIONS.filter(q => q.section === state.section); }
+
+    function updateHubCounts() {
+      const totalAnswered = QUESTIONS.filter(q => state.answers[q.id] !== undefined).length;
+      const elTotal = document.getElementById('hubAnsweredTotal');
+      if (elTotal) elTotal.textContent = totalAnswered + ' / ' + QUESTIONS.length;
+      ['all', 'ch1', 'ch2', 'additions', 'pack50'].forEach(sec => {
+        const qs = sec === 'all' ? QUESTIONS : QUESTIONS.filter(q => q.section === sec);
+        const ans = qs.filter(q => state.answers[q.id] !== undefined).length;
+        const target = document.getElementById('hubProg-' + sec);
+        if (target) target.textContent = ans + ' من ' + qs.length + ' مجاب';
+      });
+    }
+
+    function syncViewUI() {
+      const isHub = state.view === 'hub';
+      document.getElementById('homeHub').style.display = isHub ? 'block' : 'none';
+      document.getElementById('workspaceShell').style.display = isHub ? 'none' : 'grid';
+      document.getElementById('submitBtn').style.display = isHub ? 'none' : 'inline-block';
+      document.getElementById('activeSectionBadge').textContent = isHub ? 'الواجهة الرئيسية' : (labels[state.section] || 'الأسئلة كلها');
+      updateHubCounts();
+      if (isHub) return;
+
+      document.querySelectorAll('[data-section]').forEach(el => el.classList.toggle('active', el.dataset.section === state.section));
+      document.getElementById('sectionHeading').textContent = 'لوحة تقدم — ' + (labels[state.section] || '');
+      const isSum = state.section === 'summaries';
+      const isEssay = state.section === 'essay';
+      if (isSum) {
+        const el = document.getElementById('summaryCardOuter');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      document.getElementById('questionsRoot').style.display = isEssay ? 'none' : 'block';
+      document.getElementById('navSidebar').style.display = isEssay ? 'none' : 'block';
+      document.getElementById('essayCard').style.display = (state.section === 'all' || isEssay || state.section === 'additions' || state.section === 'pack50') ? 'block' : 'none';
+      document.getElementById('resultCard').style.display = state.submittedSections[state.section] ? 'block' : 'none';
+      document.getElementById('statsCard').style.display = 'block';
+    }
+
+    function seededShuffle(arr, seed) {
+      const copy = arr.slice();
+      let s = (Number(seed) || 1) % 2147483647;
+      if (s <= 0) s += 2147483646;
+      for (let i = copy.length - 1; i > 0; i--) {
+        s = (s * 16807) % 2147483647;
+        const j = s % (i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getOrderedOptions(q) {
+      const pairs = q.options.map((opt, idx) => ({ opt, idx }));
+      if (state.section === 'pack50' && state.shuffleOptions) {
+        return seededShuffle(pairs, state.packSeed * 97 + q.id * 13);
+      }
+      return pairs;
+    }
+
+    function renderQuestions() {
+      const root = document.getElementById('questionsRoot');
+      root.innerHTML = '';
+      const isSubmitted = !!state.submittedSections[state.section];
+      let base = sectionQuestions().slice();
+      if (state.section === 'pack50') {
+        if (!state.packOrder || state.packOrder.length !== base.length) {
+          state.packOrder = seededShuffle(base.map(q => q.id), state.packSeed);
+          saveState();
+        }
+        const mapById = new Map(base.map(q => [q.id, q]));
+        base = state.packOrder.map(id => mapById.get(id)).filter(Boolean);
+
+        const bar = document.createElement('div');
+        bar.className = 'pack-toolbar';
+        bar.innerHTML = `
+          <div><strong>قسم 50 اختياري + مقالي (ترتيب عشوائي متغير)</strong> <span style="color:var(--muted); font-size:0.84rem;">Seed: #${state.packSeed}</span></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="reshufflePackBtn" class="primary">خلط عشوائي جديد</button>
+            <button type="button" id="toggleOptShuffleBtn">${state.shuffleOptions ? 'إيقاف خلط الاختيارات' : 'تفعيل خلط الاختيارات'}</button>
+          </div>
+        `;
+        root.appendChild(bar);
+        bar.querySelector('#reshufflePackBtn').addEventListener('click', () => {
+          state.packSeed = (Date.now() % 900000) + Math.floor(Math.random() * 999) + 1;
+          state.packOrder = seededShuffle(sectionQuestions().map(q => q.id), state.packSeed);
+          saveState();
+          renderQuestions();
+          renderNav();
+        });
+        bar.querySelector('#toggleOptShuffleBtn').addEventListener('click', () => {
+          state.shuffleOptions = !state.shuffleOptions;
+          saveState();
+          renderQuestions();
+        });
+      }
+
+      const list = base.filter(q => {
+        if (state.filterWrong && state.answers[q.id] === q.answer) return false;
+        if (state.search && !q.q.includes(state.search) && !q.options.some(o => o.includes(state.search))) return false;
+        return true;
+      });
+      list.forEach(q => {
+        const card = document.createElement('article');
+        card.className = 'q-card'; card.id = 'q-' + q.id;
+        const userAns = state.answers[q.id];
+        const showFeedback = isSubmitted || ((state.mode === 'instant' || state.section === 'pack50') && userAns !== undefined);
+        const orderedOpts = getOrderedOptions(q);
+        const optsHtml = orderedOpts.map((item, dispIdx) => {
+          const origIdx = item.idx;
+          let cls = 'opt';
+          if (showFeedback) { if (origIdx === q.answer) cls += ' correct'; else if (origIdx === userAns) cls += ' wrong'; }
+          return '<label class="' + cls + '"><input type="radio" name="q_' + q.id + '" value="' + origIdx + '" ' + (userAns === origIdx ? 'checked' : '') + ' /><span><strong>' + letters[dispIdx] + ')</strong> ' + item.opt + '</span></label>';
+        }).join('');
+        let fbText = '', fbColor = 'var(--muted)';
+        if (showFeedback) {
+          if (userAns === q.answer) { fbText = 'إجابة صحيحة (' + letters[q.answer] + ')'; fbColor = 'var(--ok)'; }
+          else { fbText = 'الإجابة الصحيحة: ' + letters[q.answer] + ') ' + q.options[q.answer]; fbColor = 'var(--bad)'; }
+        }
+        card.innerHTML = '<div class="q-head"><span>سؤال (' + q.id + ')</span><span>' + (labels[q.section] || '') + '</span></div><div class="q-text">' + q.q + '</div><div class="options">' + optsHtml + '</div><div class="feedback" style="display:' + (showFeedback ? 'block' : 'none') + '; color:' + fbColor + ';">' + fbText + '</div>';
+        card.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', () => {
+          state.answers[q.id] = Number(r.value); saveState(); updateStats(); updateHubCounts(); renderNav();
+          if (state.mode === 'instant' || state.section === 'pack50' || isSubmitted) renderQuestions();
+        }));
+        root.appendChild(card);
+      });
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('navGrid'); nav.innerHTML = '';
+      const isSubmitted = !!state.submittedSections[state.section];
+      sectionQuestions().forEach(q => {
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'nav-btn'; btn.textContent = q.id;
+        const ans = state.answers[q.id];
+        if (isSubmitted || ((state.mode === 'instant' || state.section === 'pack50') && ans !== undefined)) btn.classList.add(ans === q.answer ? 'is-correct' : 'is-wrong');
+        else if (ans !== undefined) btn.classList.add('answered');
+        btn.addEventListener('click', () => { const el = document.getElementById('q-' + q.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        nav.appendChild(btn);
+      });
+    }
+
+    function updateStats() {
+      const qs = sectionQuestions(), total = qs.length || 1;
+      const answered = qs.filter(q => state.answers[q.id] !== undefined).length;
+      const correct = qs.filter(q => state.answers[q.id] === q.answer).length;
+      document.getElementById('statAnswered').textContent = answered;
+      document.getElementById('statRemaining').textContent = qs.length - answered;
+      document.getElementById('statCorrect').textContent = correct;
+      document.getElementById('statScore').textContent = Math.round((correct / total) * 100) + '%';
+      document.getElementById('progressBar').style.width = ((answered / total) * 100) + '%';
+    }
+
+    function renderEssay() {
+      const root = document.getElementById('essayRoot');
+      const items = ESSAY_DATA[state.essayTrack] || [];
+      root.innerHTML = items.map((item, i) => '<div class="essay-card"><div style="font-weight:800;">' + item.title + '</div><textarea data-idx="' + i + '" placeholder="اكتب شرحك هنا...">' + (state.essayAnswers[state.essayTrack][i] || '') + '</textarea><div class="model-ans" style="display:' + (state.showEssayModel ? 'block' : 'none') + ';">النموذج: ' + item.model + '</div></div>').join('');
+      root.querySelectorAll('textarea').forEach(ta => ta.addEventListener('input', e => { state.essayAnswers[state.essayTrack][Number(e.target.dataset.idx)] = e.target.value; saveState(); }));
+    }
+
+    function renderSummary() {
+      const root = document.getElementById('summaryContent');
+      if (!root) return;
+      document.querySelectorAll('.summary-tab').forEach(b => b.classList.toggle('active', b.dataset.sum === state.summaryTab));
+      const keys = state.summaryTab === 'all' ? ['ch1', 'ch2'] : [state.summaryTab];
+      root.innerHTML = keys.map(k => {
+        const sec = SUMMARY_DATA[k];
+        const cards = sec.items.map(it => '<div class="summary-item"><h4>' + it.h + '</h4><p>' + it.p + '</p></div>').join('');
+        return '<div style="margin-bottom:16px;"><h3 style="margin:0 0 10px; font-size:1rem;">' + sec.title + '</h3><div class="summary-grid">' + cards + '</div></div>';
+      }).join('');
+    }
+
+    function submitSection() {
+      state.submittedSections[state.section] = true; saveState();
+      const qs = sectionQuestions(), correct = qs.filter(q => state.answers[q.id] === q.answer).length;
+      const pct = qs.length ? ((correct / qs.length) * 100).toFixed(1) : '0.0';
+      document.getElementById('resultCard').style.display = 'block';
+      document.getElementById('resultSummary').textContent = 'درجتك في ' + labels[state.section] + ': ' + correct + ' من ' + qs.length + ' (' + pct + '%)';
+      updateStats(); renderNav(); renderQuestions();
+    }
+
+    function openSection(sec) {
+      state.view = 'workspace';
+      state.section = sec;
+      state.filterWrong = false;
+      saveState();
+      syncViewUI();
+      updateStats();
+      renderNav();
+      renderQuestions();
+      renderEssay();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-open-section]').forEach(el => el.addEventListener('click', () => openSection(el.dataset.openSection)));
+    document.querySelectorAll('[data-section]').forEach(el => el.addEventListener('click', () => openSection(el.dataset.section)));
+    document.getElementById('homeBtn').addEventListener('click', () => { state.view = 'hub'; saveState(); syncViewUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.querySelectorAll('.summary-tab').forEach(b => b.addEventListener('click', () => { state.summaryTab = b.dataset.sum; saveState(); renderSummary(); }));
+    document.getElementById('modeSelect').value = state.mode;
+    document.getElementById('modeSelect').addEventListener('change', e => { state.mode = e.target.value; saveState(); renderNav(); renderQuestions(); });
+    document.getElementById('essayTrackSelect').value = state.essayTrack;
+    document.getElementById('essayTrackSelect').addEventListener('change', e => { state.essayTrack = e.target.value; saveState(); renderEssay(); });
+    document.getElementById('toggleModelBtn').addEventListener('click', () => { state.showEssayModel = !state.showEssayModel; saveState(); renderEssay(); });
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value.trim(); renderQuestions(); });
+    document.getElementById('submitBtn').addEventListener('click', submitSection);
+    document.getElementById('resetBtn').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); });
+    document.getElementById('showWrongBtn').addEventListener('click', () => { state.filterWrong = true; renderQuestions(); });
+    document.getElementById('showAllBtn').addEventListener('click', () => { state.filterWrong = false; renderQuestions(); });
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+    });
+
+    setInterval(() => {
+      state.seconds++;
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const s = String(state.seconds % 60).padStart(2, '0');
+      const fmt = m + ':' + s;
+      document.getElementById('timerText').textContent = fmt;
+      const hubTimer = document.getElementById('hubTimerText');
+      if (hubTimer) hubTimer.textContent = fmt;
+    }, 1000);
+
+    syncViewUI(); updateStats(); renderNav(); renderQuestions(); renderEssay(); renderSummary();
+  </script>
+</body>
+</html>
